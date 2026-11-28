@@ -1,8 +1,35 @@
 import { distance, shortestPath, type Network, type PlannedRoute, type Position, type Step } from './network';
+import { hasRetracedSections } from './routeOverlap';
 export const directions = [{ key: 'north', label: 'Noord', angle: Math.PI / 2 }, { key: 'east', label: 'Oost', angle: 0 }, { key: 'south', label: 'Zuid', angle: -Math.PI / 2 }, { key: 'west', label: 'West', angle: Math.PI }] as const;
 export type DirectionKey = typeof directions[number]['key'];
 export interface RoundTripOption { direction: DirectionKey; route: PlannedRoute | null }
 export const distanceTolerance = 0.2;
+// Treat a loop ridden in the opposite direction as the same proposal.
+export function roundTripSignature(route: PlannedRoute): string {
+  return [...new Set(route.steps.map(step => step.edge.id))].sort().join(',');
+}
+
+export function hasExtraLoops(network: Network, route: PlannedRoute): boolean {
+  const sameJunction = (a: string, b: string) => {
+    if (a === b) return true;
+    const first = network.nodes.get(a), second = network.nodes.get(b);
+    // Directional nodes and overlapping source snapshots can represent one
+    // numbered junction using several nearby IDs.
+    return Boolean(first?.number && first.number === second?.number && distance(first.position, second.position) <= 350);
+  };
+  const visits: string[] = [];
+  for (const id of route.junctions) {
+    if (!visits.length || !sameJunction(visits.at(-1)!, id)) visits.push(id);
+  }
+  for (let i = 1; i < visits.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (!sameJunction(visits[j], visits[i])) continue;
+      if (i === visits.length - 1 && j === 0) continue;
+      return true;
+    }
+  }
+  return new Set(route.steps.map(step => step.edge.id)).size !== route.steps.length || hasRetracedSections(route);
+}
 
 export function routeDirection(network: Network, start: string, route: PlannedRoute): DirectionKey | null {
   const origin = network.nodes.get(start)!.position, scale = Math.cos(origin[1] * Math.PI / 180);
@@ -16,16 +43,17 @@ export function routeDirection(network: Network, start: string, route: PlannedRo
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'east' : 'west') : (y > 0 ? 'north' : 'south');
 }
 
-export function directionalRoundTrip(network: Network, start: string, targetKm: number, direction: DirectionKey): PlannedRoute | null {
+export function directionalRoundTrip(network: Network, start: string, targetKm: number, direction: DirectionKey, excludedSignatures: string[] = []): PlannedRoute | null {
+  const excluded = new Set(excludedSignatures);
   const origin = network.nodes.get(start);
   if (!origin || !Number.isFinite(targetKm) || targetKm < 15 || targetKm > 80) throw Error('Kies een geldig startpunt en een afstand van 15 tot 80 km.');
   const heading = directions.find(d => d.key === direction)!.angle, target = targetKm * 1000;
   const candidates = [...network.nodes.values()].filter(n => n.number && network.adjacency.has(n.id) && distance(origin.position, n.position) > target * 0.08 && distance(origin.position, n.position) < target * 0.45);
   const paths = new Map<string, Step[]>();
-  const path = (a: string, b: string) => {
-    const key = a + ':' + b;
+  const path = (a: string, b: string, avoided?: Set<string>) => {
+    const key = a + ':' + b + ':' + [...(avoided ?? [])].sort().join(',');
     if (!paths.has(key)) {
-      const steps = shortestPath(network, a, b); paths.set(key, steps);
+      const steps = shortestPath(network, a, b, avoided); paths.set(key, steps);
       // Return paths may differ: never reverse a cached path in a directed graph.
     }
     return paths.get(key)!;
@@ -39,14 +67,25 @@ export function directionalRoundTrip(network: Network, start: string, targetKm: 
     const a = near(heading + offset - spread, target * radius), b = near(heading + offset + spread, target * radius);
     if (!a || !b || a.id === b.id) continue;
     try {
-      const stops = [start, a.id, b.id, start], steps = [...path(start, a.id), ...path(a.id, b.id), ...path(b.id, start)];
+      const stops = [start, a.id, b.id, start];
+      const first = path(start, a.id);
+      const avoided = new Set([start, ...first.map(step => step.to)]);
+      avoided.delete(a.id);
+      const second = path(a.id, b.id, avoided);
+      avoided.add(a.id);
+      for (const step of second) avoided.add(step.to);
+      avoided.delete(start); avoided.delete(b.id);
+      const steps = [...first, ...second, ...path(b.id, start, avoided)];
       const route: PlannedRoute = { stops, steps, junctions: [start, ...steps.map(s => s.to)], meters: steps.reduce((sum, s) => sum + s.meters, 0) };
       if (!route.meters || Math.abs(route.meters - target) > target * distanceTolerance || routeDirection(network, start, route) !== direction) continue;
+      if (excluded.has(roundTripSignature(route))) continue;
+      if (hasExtraLoops(network, route)) continue;
       const seen = new Set<string>(); let repeated = 0;
       for (const s of steps) { if (seen.has(s.edge.id)) repeated += s.meters; seen.add(s.edge.id); }
       if (repeated > route.meters * 0.15) continue;
       const nextScore = Math.abs(route.meters - target) + repeated * 4;
-      if (nextScore < score) { score = nextScore; best = route; }
+      if (route.junctions.length > 200) continue;
+      if (nextScore < score) { score = nextScore; best = { ...route, stops: [...route.junctions] }; }
     } catch { /* Disconnected official connections cannot form a loop. */ }
   }
   return best;

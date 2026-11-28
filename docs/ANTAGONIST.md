@@ -109,7 +109,7 @@ Kaarttegels komen van OSM of CyclOSM, plaatszoeken gebruikt Photon en de aanrijr
 
 Bij updates van het officiële netwerk voer je de importer op de ontwikkelcomputer of in CI uit, controleer je de resultaten en publiceer je opnieuw. Op Antagonist is daarvoor geen download- of importtaak nodig.
 
-Gebruik lokaal `npm run data:update` voor ophalen, testen, bouwen en inpakken in één opdracht. Zie [updates automatiseren](UPDATES.md) voor periodieke alternatieven. Er is nog geen periodieke taak of automatische upload ingesteld.
+Gebruik lokaal `npm run data:vlaanderen` voor ophalen, testen, bouwen en inpakken in één opdracht. Zie [updates automatiseren](UPDATES.md) voor periodieke alternatieven. Er is nog geen periodieke taak of automatische upload ingesteld.
 
 De lokale Flock-werking en build kunnen hier worden gecontroleerd. De serverconfiguratie en volledige werking op het eigen Antagonist-account moeten na de daadwerkelijke upload nog worden geverifieerd; er is in deze taak niet op Antagonist ingelogd of gepubliceerd.
 

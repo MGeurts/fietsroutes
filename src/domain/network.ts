@@ -1,10 +1,14 @@
 export type Position = [number, number]; // longitude, latitude (GeoJSON)
 export interface Junction { id: string; number: string | null; position: Position; network: string; owner: string }
 export interface Edge { id: string; from: string; to: string; coordinates: Position[]; oneWay?: boolean }
+export interface RegionSummary { name: string; fetchedAt: string; numbered: number; edges: number; excluded: number; oneWay: number | null }
 export interface Dataset { version: number; fetchedAt: string; attribution: string; junctions: Junction[]; edges: Edge[]; report: { skippedEdges: number; ambiguousIds: number; invalidGeometry: number; oneWayEdges?: number; unknownDirection?: number; directionConflict?: number } }
 export interface Step { edge: Edge; from: string; to: string; coordinates: Position[]; meters: number }
 export interface PlannedRoute { stops: string[]; steps: Step[]; junctions: string[]; meters: number }
 export interface Network { data: Dataset; nodes: Map<string, Junction>; adjacency: Map<string, Step[]> }
+export interface Dataset { regions?: RegionSummary[] }
+
+export const junctionIdPattern = /^(?:nl:)?\d{1,16}$/;
 
 export function distance(a: Position, b: Position): number {
   const rad = Math.PI / 180;
@@ -53,7 +57,7 @@ class Queue {
     return first;
   }
 }
-export function shortestPath(network: Network, from: string, to: string): Step[] {
+export function shortestPath(network: Network, from: string, to: string, avoidedNodes?: ReadonlySet<string>): Step[] {
   if (!network.nodes.has(from) || !network.nodes.has(to)) throw Error('Een knooppunt is niet meer beschikbaar.');
   const costs = new Map([[from, 0]]), previous = new Map<string, Step>(), queue = new Queue();
   queue.push([from, 0]);
@@ -67,6 +71,7 @@ export function shortestPath(network: Network, from: string, to: string): Step[]
       return path.reverse();
     }
     for (const step of network.adjacency.get(id) ?? []) {
+      if (avoidedNodes?.has(step.to)) continue;
       const candidate = cost + step.meters;
       if (candidate < (costs.get(step.to) ?? Infinity)) { costs.set(step.to, candidate); previous.set(step.to, step); queue.push([step.to, candidate]); }
     }

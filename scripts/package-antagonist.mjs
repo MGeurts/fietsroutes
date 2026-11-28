@@ -15,7 +15,7 @@ async function collect(directory, prefix = '') {
   }
 }
 await collect(build);
-for (const required of ['.htaccess', 'index.html', 'data/network.json', 'sw.js', 'manifest.webmanifest']) {
+for (const required of ['.htaccess', 'index.html', 'data/network.json', 'data/network-nl-limburg.json', 'sw.js', 'manifest.webmanifest']) {
   if (!entries[required]) throw Error(`Build onvolledig: ${required} ontbreekt. ZIP niet bijgewerkt.`);
 }
 const archive = zipSync(entries, { level: 6 });

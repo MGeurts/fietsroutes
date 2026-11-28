@@ -5,7 +5,7 @@ export function validatePauses(value: unknown): PauseStop[] {
   if (value === undefined) return [];
   if (!Array.isArray(value) || value.length > 20) throw Error('Ongeldige pauzeplaatsen.');
   for (const p of value) {
-    if (!p || !/^9\d{13}$/.test(p.id) || !/^\d{1,16}$/.test(p.anchor) || !Number.isInteger(p.minutes) || p.minutes < 0 || p.minutes > 240) throw Error('Ongeldige pauzeplaats.');
+    if (!p || !/^9\d{13}$/.test(p.id) || !junctionIdPattern.test(p.anchor) || !Number.isInteger(p.minutes) || p.minutes < 0 || p.minutes > 240) throw Error('Ongeldige pauzeplaats.');
     parseTourismSnapshot({ version: 1, fetchedAt: '', places: [p.place] });
     for (const line of [p.outward, p.returning]) if (!Array.isArray(line) || line.length < 2 || line.length > 10000 || !line.every((v: unknown) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 180 && Math.abs(v[1]) <= 90)) throw Error('Ongeldige pauzeverbinding.');
   }
@@ -29,3 +29,4 @@ export function pauseAnchor(network: Network, route: PlannedRoute, place: Touris
   for (let i = 1; i <= best.i; i++) if (route.junctions[i] === route.stops[next]) next++;
   return { anchor: best.id, insertAt: Math.min(next, route.stops.length - 1) };
 }
+import { junctionIdPattern } from './network';

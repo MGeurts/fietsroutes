@@ -48,7 +48,7 @@ npm test
 npm run build
 ```
 
-`npm run build` start na een geslaagde Vite-build automatisch `postbuild`, dat de Antagonist-ZIP bijwerkt. `npm run data:update` voert de netwerkimport, tests en die build achtereenvolgens uit; bij een fout stopt de keten. De ZIP-verpakking gebruikt fflate als ontwikkelafhankelijkheid en vereist geen Node.js op de hosting.
+`npm run build` start na een geslaagde Vite-build automatisch `postbuild`, dat de Antagonist-ZIP bijwerkt. `npm run data:vlaanderen` voert de netwerkimport, tests en die build achtereenvolgens uit; bij een fout stopt de keten. De ZIP-verpakking gebruikt fflate als ontwikkelafhankelijkheid en vereist geen Node.js op de hosting.
 
 Flock serveert `https://fietsroutes.test`, met `root=dist` in `.flockrc`. De gekopieerde `public/index.php` ondersteunt Flocks PHP-ingang op `/`; statische hosting kan rechtstreeks `index.html` gebruiken. De afzonderlijke `index.php` in de projectmap is een oudere alternatieve doorgeeflaag naar `dist/`; upload de projectmap niet naar Antagonist.
 
@@ -66,15 +66,15 @@ npm test
 npm run build
 ```
 
-Het resultaat staat in `public/data/network.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 24 november 2026 bevat 5.138 punten, waarvan 5.002 genummerd, en 7.655 bruikbare trajecten, waarvan 80 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten.
+Het resultaat staat in `public/data/network.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 28 november 2026 bevat 5.154 punten, waarvan 5.003 genummerd, en 7.666 bruikbare trajecten, waarvan 81 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten.
 
 De topologie volgt `geoid`, `begin_geoid` en `end_geoid`. Gedeelde bronidentiteiten worden alleen samengevoegd bij consistente nummers en posities. Identieke nummers of nabije coördinaten zijn op zichzelf nooit een aansluiting. Trajectgeometrie wordt georiënteerd en tegen de uiteinden gecontroleerd; ontbrekende geometrie wordt niet door rechte lijnen vervangen.
 
 Het rapport van deze snapshot bevat:
 
 - 75 uitgesloten trajecten wegens ontbrekende/ambigue aansluitingen; onbekende of tegenstrijdige richtingscodes vallen eveneens in deze telling (momenteel 0).
-- Van 90 bronrecords met Eenrichting zijn 80 bruikbaar; 10 falen de aansluitings- of geometriecontrole.
-- 10 uitgesloten trajecten wegens geometrieproblemen.
+- Van 92 bronrecords met Eenrichting zijn 81 bruikbaar; 11 falen de aansluitings- of geometriecontrole.
+- 11 uitgesloten trajecten wegens geometrieproblemen.
 - 31 uitgesloten knooppuntrecords met conflicterende bronidentiteit.
 - 44 samengevoegde knooppuntrecords.
 
@@ -84,7 +84,7 @@ Bron: [metadata Toerisme Vlaanderen](https://metadata.vlaanderen.be/srv/api/reco
 
 ## Routering, bezoeken en tijden
 
-Dijkstra met een binaire min-heap zoekt de kortste afstand over de toegelaten verbindingen. Afstanden komen uit de geometrie. Rondritten worden opgebouwd uit kandidaatpunten in meerdere richtingen; ongeschikte lussen en veel dubbel bereden afstand worden geweigerd.
+Dijkstra met een binaire min-heap zoekt de kortste afstand over de toegelaten verbindingen. Afstanden komen uit de geometrie. Rondritten worden opgebouwd uit kandidaatpunten in meerdere richtingen. Dijkstra kan reeds bezochte knooppunten vermijden. Extra lussen en herhaalde trajecten worden afgewezen. routeOverlap.ts bemonstert de geometrie elke 10 meter en weigert 120 meter aaneengesloten tegengestelde overlap binnen 12 meter, ook over verschillende bron-ID’s. Korte aansluitingen en dwarse kruisingen zijn geen dergelijke overlap. Een voorstel legt alle junctions vast als stops (maximaal 200). Opnieuw voorstellen sluit eerder getoonde verzamelingen traject-ID’s uit, ook in omgekeerde richting.
 
 Maak onderscheid tussen `stops` (gekozen punten), `junctions` (alle bezoeken) en `steps` (opeenvolgende trajecten). Dezelfde identiteit kan tijdens een route meerdere keren met een andere rol voorkomen. Classificeer lijstitems dus niet met uitsluitend een verzameling gekozen ID's. `pointRoles.ts` bepaalt de rol per bezoek; de kaart combineert rollen waar één marker meerdere bezoeken vertegenwoordigt.
 
@@ -183,12 +183,12 @@ De roteerknop gebruikt alleen Navigation of Compass en heeft dezelfde standaarda
 
 ## Bewaarstatus en route vervangen (v1.2.0)
 
-De bewaarstatus vergelijkt naam, gekozen punten en fietsprofiel met de actieve bibliotheekroute. Vervangende acties lopen via confirmReplacement; een nieuwe werkroute met alleen een startpunt vraagt geen bevestiging. De vervolgactie wordt pas uitgevoerd na Verwerpen of een geslaagde opslag. Bij een opslagfout blijft de dialoog met foutmelding open. De bibliotheek markeert activeId als Geopend en toont per route het fietsprofiel. De knooppuntenbalk gebruikt position: sticky binnen panel-scroll, zonder negatieve zijmarges die horizontale overflow veroorzaken.
+De bewaarstatus vergelijkt naam, gekozen punten en fietsprofiel met de actieve bibliotheekroute. Vervangende acties lopen via confirmReplacement; een nieuwe werkroute met alleen een startpunt vraagt geen bevestiging. De vervolgactie wordt pas uitgevoerd na Niet bewaren en doorgaan of een geslaagde opslag. Bij een opslagfout blijft de dialoog met foutmelding open. De bibliotheek markeert activeId als Geopend en toont per route het fietsprofiel. De knooppuntenbalk gebruikt position: sticky binnen panel-scroll, zonder negatieve zijmarges die horizontale overflow veroorzaken.
 
 
 ## Toerismegegevens
 
-`npm run data:tourism` haalt een nieuwe OpenStreetMap-snapshot op via Overpass en schrijft `public/data/tourism.json`. Dit is een expliciete onderhoudsactie, geen zoekdienst voor iedere kaartbeweging. Het gebied wordt afgeleid van de netwerkomvang, met 0,02 graad marge. Node-, way- en relation-objecten worden genormaliseerd; gebouwen gebruiken hun bounding-boxcentrum. Mislukte/onvolledige antwoorden vervangen geen bestaande snapshot. Bron: OpenStreetMap-bijdragers, ODbL. De eerste snapshot bevat 33.864 plaatsen.
+`npm run data:tourism` haalt een nieuwe OpenStreetMap-snapshot op via Overpass en schrijft `public/data/tourism.json`. Dit is een expliciete onderhoudsactie, geen zoekdienst voor iedere kaartbeweging. De import gebruikt de omvang van het Vlaamse netwerk met 0,02 graad marge. Overlappende OSM-objecten worden gededupliceerd. Node-, way- en relation-objecten worden genormaliseerd; gebouwen gebruiken hun bounding-boxcentrum. Mislukte/onvolledige antwoorden vervangen geen bestaande snapshot. Bron: OpenStreetMap-bijdragers, ODbL. De eerste snapshot bevat 33.864 plaatsen.
 
 `MapView` laadt de snapshot alleen bij de toerismelaag en hergebruikt die tijdens de sessie. `tourismLayer` gebruikt een ruimtelijke index, toont vanaf zoom 14 alleen zichtbare plaatsen, met spreiding over schermcellen en maximaal 250 iconen. Knooppunten liggen in een hogere Leaflet-pane. Popups gebruiken tekstnodes en uitsluitend HTTP(S)-websites. Wisselen van laag annuleert laden en verwijdert markers en listeners. De PWA-precache en build-ZIP bevatten de snapshot. De browser deelt geen kaartgebied of GPS-positie met Overpass; alleen de onderhoudsopdracht raadpleegt die dienst. De schakelaar wordt als tourismEnabled in werkrouteherstel bewaard. Oud herstel met kaartlaag-ID tourism wordt geopend als network met toerisme ingeschakeld.
 
@@ -207,3 +207,11 @@ Geometrie van pauzeverbindingen komt van BRouter/OpenStreetMap en niet van het o
 
 
 De importer gebruikt tourism-import-core.mjs voor acht gebieden, atomair schrijven, gevalideerde hervatcache van zes uur en bescherming tegen een daling van meer dan 30%. overpass-request.mjs beheert maximaal drie pogingen, Retry-After (seconden en HTTP-datum), annulering en vrijgeven van mislukte HTTP-responsen. Onvolledige Overpass-responsen worden nooit als geslaagde gebieden gecachet. import-tourism.mjs regelt het netwerkgebied, een procesvergrendeling en Ctrl+C. Testen: npm run test:tourism-import (ook inbegrepen in npm test).
+
+## Nederlands Limburg en omkeren (v1.4.0)
+
+De app laadt network.json en network-nl-limburg.json. regionalNetwork.ts koppelt gelijk genummerde punten binnen 15 meter als drie meetpunten op een gedeelde aanrijgeometrie overeenkomen. Bij een bestaande koppeling worden nabijgelegen richtingspunten uit dezelfde OSM-trajectrelatie binnen 40 meter eveneens aangesloten. De oorspronkelijke rijrichtingen blijven behouden.
+
+reverseRoute.ts behoudt de bezochte knooppunten als ankers en kiest via dynamisch programmeren de kortste toegestane verbinding over bijbehorende richtingspunten. Nabije gelijk genummerde punten binnen 40 meter en korte bestaande verbindingen tussen hetzelfde knooppuntnummer worden als alternatieven behandeld. Opeenvolgende bronvermeldingen van hetzelfde knooppunt worden samengenomen; een gesloten route blijft gesloten. Ongedaan maken herstelt de oorspronkelijke keuze.
+
+De Limburg-import downloadt een volledige Overpass-export of verwerkt een lokaal bestand/--cached. Een daling van meer dan 30% in trajecten of knooppunten wordt vóór vervanging geweigerd. Tests omvatten Maastricht 03–11, beide rijrichtingen, gesloten routes, bronkoppelingen en behoud van de bestaande snapshot bij onvolledige imports.

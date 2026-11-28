@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { requestOverpass, retryDelay } from './overpass-request.mjs';
+
+test('behoudt de OSM-brondatum bij een volledige netwerkexport', async () => {
+  const source = { osm3s: { timestamp_osm_base: '2026-11-27T12:00:00Z' }, elements: [{ type: 'node', id: 1 }] };
+  const result = await requestOverpass('query', {
+    fullResponse: true, timeoutMs: 150000,
+    fetcher: async () => ({ ok: true, json: async () => source }),
+  });
+  assert.deepEqual(result, source);
+});
 test('herhaalt tijdelijke fouten en geeft pas een volledig antwoord terug', async () => {
   let calls = 0; const delays = [];
   const result = await requestOverpass('query', {

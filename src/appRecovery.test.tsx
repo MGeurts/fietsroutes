@@ -18,10 +18,23 @@ let root: Root, element: HTMLDivElement;
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = vi.fn();
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); localStorage.clear(); window.history.replaceState(null, '', '/');
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => data }));
+  vi.stubGlobal('fetch', vi.fn(async (path: string) => ({
+    ok: true,
+    json: async () => path === '/data/network.json' ? data : { ...data, junctions: [], edges: [] },
+  })));
   element = document.createElement('div'); document.body.appendChild(element); root = createRoot(element);
 });
 afterEach(async () => { await act(async () => root.unmount()); element.remove(); vi.unstubAllGlobals(); });
+it('behoudt automatische tussenpunten bij omkeren en herstelt de oorspronkelijke keuzes met ongedaan maken', async () => {
+  writeDraft({ ...draft, stops: ['1', '3'] });
+  await act(async () => root.render(<App/>));
+  expect(captured.map.route.stops).toEqual(['1', '3']);
+  await act(async () => element.querySelector<HTMLButtonElement>('[aria-label="Route omkeren"]')!.click());
+  expect(captured.map.route.stops).toEqual(['3', '2', '1']);
+  expect(captured.map.route.junctions).toEqual(['3', '2', '1']);
+  await act(async () => element.querySelector<HTMLButtonElement>('[aria-label="Ongedaan maken"]')!.click());
+  expect(captured.map.route.stops).toEqual(['1', '3']);
+});
 it('bekijkt en bevestigt een pauzeverbinding, bewaart die en heropent ze zonder netwerkverzoek', async () => {
   writeDraft(draft); await act(async () => root.render(<App/>));
   const routing = vi.spyOn(approachRouting, 'fetchApproach').mockImplementation(async (from, to) => ({ coordinates: [from, to], meters: 100 }));
@@ -122,7 +135,7 @@ it('verwijdert de herstelkopie wanneer bewust een nieuwe lege route wordt gestar
   await act(async () => button.click());
   expect(captured.map.route.stops).toEqual(['1', '2']);
   expect(element.querySelector('dialog .unsaved-route-name')?.textContent).toBe(draft.name);
-  await act(async () => [...element.querySelectorAll('button')].find(b => b.textContent === 'Verwerpen')!.click());
+  await act(async () => [...element.querySelectorAll('button')].find(b => b.textContent === 'Niet bewaren en doorgaan')!.click());
   expect(readDraft()).toBeNull(); expect(captured.map.route.stops).toEqual([]);
 });
 

@@ -6,11 +6,11 @@ export function retryDelay(value, now = Date.now()) {
   const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - now;
   return Number.isFinite(ms) ? Math.max(0, ms) : 0;
 }
-export async function requestOverpass(query, { fetcher = fetch, wait = ms => delay(ms), report = console.log, signal, endpoint = 'https://overpass-api.de/api/interpreter' } = {}) {
+export async function requestOverpass(query, { fetcher = fetch, wait = ms => delay(ms), report = console.log, signal, timeoutMs = 90000, fullResponse = false, endpoint = 'https://overpass-api.de/api/interpreter' } = {}) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     signal?.throwIfAborted();
     try {
-      const timeout = AbortSignal.timeout(90000);
+      const timeout = AbortSignal.timeout(timeoutMs);
       const response = await fetcher(endpoint, {
         method: 'POST', body: new URLSearchParams({ data: query }), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         headers: { 'User-Agent': 'Fietsroutes-Vlaanderen-data-import/1.3 (https://github.com/MGeurts/fietsroutes)' },
@@ -31,7 +31,7 @@ export async function requestOverpass(query, { fetcher = fetch, wait = ms => del
         error.resourceLimit = /out of memory|timed out|timeout|runtime error/i.test(detail);
         throw error;
       }
-      return data.elements;
+      return fullResponse ? data : data.elements;
     } catch (error) {
       signal?.throwIfAborted();
       if (attempt === 3 || error.retryable === false || error.resourceLimit) throw new Error(`${error.message}; bestaande snapshot behouden.`, { cause: error });

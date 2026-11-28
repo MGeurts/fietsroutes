@@ -4,7 +4,7 @@ const key = 'fietsroutes:library:v1';
 export function validateRoute(value: unknown): SavedRoute {
   if (!value || typeof value !== 'object') throw Error('Ongeldig routebestand.');
   const r = value as Record<string, unknown>;
-  if (typeof r.id !== 'string' || r.id.length > 100 || typeof r.name !== 'string' || r.name.length > 120 || !Array.isArray(r.stops) || r.stops.length < 2 || r.stops.length > 200 || !r.stops.every(s => typeof s === 'string' && /^\d{1,16}$/.test(s)) || typeof r.favorite !== 'boolean' || typeof r.updatedAt !== 'string') throw Error('Ongeldig routebestand.');
+  if (typeof r.id !== 'string' || r.id.length > 100 || typeof r.name !== 'string' || r.name.length > 120 || !Array.isArray(r.stops) || r.stops.length < 2 || r.stops.length > 200 || !r.stops.every(s => typeof s === 'string' && junctionIdPattern.test(s)) || typeof r.favorite !== 'boolean' || typeof r.updatedAt !== 'string') throw Error('Ongeldig routebestand.');
   if (r.speed !== undefined && ![15, 18, 20, 25].includes(r.speed as number)) throw Error('Ongeldig fietsprofiel.');
   const pauses = validatePauses(r.pauses);
   return { ...(pauses.length ? { pauses } : {}), id: r.id, name: r.name, stops: r.stops, speed: r.speed as number | undefined, favorite: r.favorite, updatedAt: r.updatedAt };
@@ -30,3 +30,4 @@ export function mergeLibrary(current: SavedRoute[], imported: SavedRoute[]): Sav
   }
   return result;
 }
+import { junctionIdPattern } from './network';

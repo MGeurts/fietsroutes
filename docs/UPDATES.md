@@ -9,7 +9,10 @@ De lokale ontwikkelomgeving is **[Flock](https://flockphp.com/)**. Voer de onder
 npm run build
 
 # Haal de brondata op, test, bouw en vernieuw de Antagonist-ZIP
-npm run data:update
+npm run data:vlaanderen
+
+# Nederlands Limburg ophalen via Overpass; daarna testen en bouwen
+npm run data:limburg
 
 # Werk pakketafhankelijkheden bij; test en bouw daarna opnieuw
 npm update
@@ -21,7 +24,7 @@ Elke geslaagde build start via npm automatisch `postbuild`. Die maakt één arch
 
 - `releases/fietsroutes-antagonist.zip`, als vaste bestandsnaam voor de laatste geslaagde verpakking.
 
-De ZIP bevat de inhoud van `dist/`, inclusief `.htaccess`. Het script controleert vereiste bestanden en leest het volledige archief terug vóór het een bestaand ZIP-bestand vervangt. De verpakking wijzigt de appversie niet. Een mislukte import of test stopt `data:update` vóór de build; een mislukte build start geen nieuwe verpakking. Het archief wordt niet automatisch geüpload.
+De ZIP bevat de inhoud van `dist/`, inclusief `.htaccess`. Het script controleert vereiste bestanden en leest het volledige archief terug vóór het een bestaand ZIP-bestand vervangt. De verpakking wijzigt de appversie niet. Een mislukte import of test stopt `data:vlaanderen` vóór de build; een mislukte build start geen nieuwe verpakking. Het archief wordt niet automatisch geüpload.
 
 `npm run data:refresh` blijft beschikbaar voor het afzonderlijk ophalen van de dataset. Alleen die opdracht vernieuwt dus geen build of ZIP.
 
@@ -35,7 +38,7 @@ De aanbevolen vervolgstap is een wekelijkse workflow die de brondata ophaalt, va
 
 Een geplande workflow vereist dat de configuratie op de standaardbranch staat en de workflow actief is. GitHub beschrijft dit bij [geplande workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Uploadtoegang moet afzonderlijk als secret worden ingesteld, zonder wachtwoorden in de repository.
 
-Een GitHub-taak kan de online versie actualiseren terwijl de ontwikkelcomputer uitstaat. De lokale checkout verandert daardoor niet vanzelf: haal de bijgewerkte snapshot uit Git op als die wordt gecommit, of gebruik lokaal `npm run data:update`.
+Een GitHub-taak kan de online versie actualiseren terwijl de ontwikkelcomputer uitstaat. De lokale checkout verandert daardoor niet vanzelf: haal de bijgewerkte snapshot uit Git op als die wordt gecommit, of gebruik lokaal `npm run data:vlaanderen`.
 
 ### Antagonist-cronjob met PHP
 
@@ -45,7 +48,7 @@ Dat vereist nog een PHP-importer met dezelfde normalisatie en kwaliteitscontrole
 
 ### Lokale taakplanner
 
-Een lokale geplande taak kan `npm run data:update` uitvoeren vanuit de projectmap. Die werkt alleen wanneer de computer aanstaat en de taak toegang tot Node.js en internet heeft. Ook dan blijft uploaden een afzonderlijke stap. Er is in deze repository geen Windows-taak of andere lokale planning aangemaakt.
+Een lokale geplande taak kan `npm run data:vlaanderen` uitvoeren vanuit de projectmap. Die werkt alleen wanneer de computer aanstaat en de taak toegang tot Node.js en internet heeft. Ook dan blijft uploaden een afzonderlijke stap. Er is in deze repository geen Windows-taak of andere lokale planning aangemaakt.
 
 
 
@@ -68,7 +71,7 @@ Publiceer de appbestanden en netwerksnapshot samen. Eénrichtingsroutering verei
 
 ## Toeristische plaatsen verversen
 
-Voer `npm run data:tourism` uit om de OpenStreetMap-momentopname te vernieuwen. Controleer daarna met `npm test` en `npm run build`; het ZIP-archief bevat ook `data/tourism.json`. Deze handeling staat los van `data:refresh` en `data:update` voor het officiële fietsnetwerk. Er zijn geen Overpass-aanvragen vanuit de productieapp.
+Voer `npm run data:tourism` uit om de OpenStreetMap-momentopname te vernieuwen. Controleer daarna met `npm test` en `npm run build`; het ZIP-archief bevat ook `data/tourism.json`. Deze handeling staat los van `data:refresh` en `data:vlaanderen` voor het officiële fietsnetwerk. Er zijn geen Overpass-aanvragen vanuit de productieapp.
 
 De toerisme-import haalt acht kleinere gebieden na elkaar op, met vijf seconden rust tussen geslaagde aanvragen. Tijdelijke fouten krijgen maximaal drie pogingen. Bij HTTP 429 wacht de import minstens een minuut; Retry-After van de server wordt volledig gerespecteerd, ook als het een HTTP-datum is. Er wordt niet automatisch van server gewisseld om limieten te omzeilen.
 
@@ -91,3 +94,5 @@ Bij geheugen- of tijdslimieten toont de import voortaan de exacte Overpass-meldi
 ## Windows: EPERM bij vervangen van gegevens
 
 Bij EPERM, EACCES of EBUSY probeert de importer atomair vervangen enkele keren opnieuw. Het doelbestand wordt niet vooraf verwijderd. Blijft de fout optreden, controleer of een editor, antivirusprogramma of ander proces het bestand vasthoudt en of je schrijfrechten hebt. De foutmelding vermeldt het behouden tijdelijke bestand. Na een geslaagde WFS-download hoef je niet opnieuw te downloaden: gebruik `npm run data:refresh -- --cached`, gevolgd door `npm test` en `npm run build`. Dit verwerkt de bestaande .cache/wfs-source.json opnieuw. Ook de toerisme-import gebruikt deze vervangingslogica.
+
+De Limburg-import weigert een daling van meer dan 30% in trajecten of knooppunten ten opzichte van de bestaande snapshot. Dit geldt ook voor een lokaal exportbestand en `--cached`. Bij afwijzing blijft de bestaande dataset behouden; controleer de bronexport voordat je opnieuw importeert.

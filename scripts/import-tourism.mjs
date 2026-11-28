@@ -32,10 +32,13 @@ async function main() {
   process.once('SIGINT', stop); process.once('SIGTERM', stop);
   const wait = ms => delay(ms, undefined, { signal: controller.signal });
   try {
-    const network = JSON.parse(await readFile(new URL('../public/data/network.json', import.meta.url), 'utf8'));
-    const extent = network.junctions.reduce((b, n) => [Math.min(b[0], n.position[0]), Math.min(b[1], n.position[1]), Math.max(b[2], n.position[0]), Math.max(b[3], n.position[1])], [180, 90, -180, -90]);
-    if (!extent.every(Number.isFinite) || extent[0] >= extent[2] || extent[1] >= extent[3]) throw Error('Ongeldig netwerkgebied.');
-    const queries = tourismQueries([extent[0] - .02, extent[1] - .02, extent[2] + .02, extent[3] + .02]);
+    const queries = [];
+    for (const filename of ['network.json']) {
+      const network = JSON.parse(await readFile(new URL('../public/data/' + filename, import.meta.url), 'utf8'));
+      const extent = network.junctions.reduce((b, n) => [Math.min(b[0], n.position[0]), Math.min(b[1], n.position[1]), Math.max(b[2], n.position[0]), Math.max(b[3], n.position[1])], [180, 90, -180, -90]);
+      if (!extent.every(Number.isFinite) || extent[0] >= extent[2] || extent[1] >= extent[3]) throw Error('Ongeldig netwerkgebied: ' + filename);
+      queries.push(...tourismQueries([extent[0] - .02, extent[1] - .02, extent[2] + .02, extent[3] + .02]));
+    }
     await importTourism({ queries, cacheDir, target: fileURLToPath(new URL('../public/data/tourism.json', import.meta.url)),
       fetchBox: (query, signal) => requestOverpass(query, { signal, wait }), normalize: normalizeTourism, validate: parseTourismSnapshot,
       fresh: args.includes('--fresh'), signal: controller.signal, wait });

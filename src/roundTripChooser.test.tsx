@@ -29,13 +29,17 @@ it('toont vooruitzichten en verandert de route pas na een bewuste keuze', async 
   await act(async () => root.render(<RoundTripChooser network={network} start="1" targetKm={30} onDistance={vi.fn()} speed={20} onChoose={choose}/>));
   await act(async () => element.querySelector('button')!.click());
   const worker = FakeWorker.instances[0];
-  expect(worker.postMessage).toHaveBeenCalledWith({ data: network.data, start: '1', targetKm: 30 });
+  expect(worker.postMessage).toHaveBeenCalledWith({ data: network.data, start: '1', targetKm: 30, excludedSignatures: [] });
   await act(async () => { worker.send({ type: 'option', direction: 'north', route }); worker.send({ type: 'option', direction: 'east', route: null }); });
   expect(element.querySelector('[aria-label="Kaartvooruitzicht Noord"]')).not.toBeNull();
   expect(element.textContent).toContain('Geen geschikte lus gevonden'); expect(choose).not.toHaveBeenCalled();
   await act(async () => { worker.send({ type: 'done' }); });
   const button = [...element.querySelectorAll('button')].find(b => b.textContent === 'Kies Noord')!;
   await act(async () => button.click()); expect(choose).toHaveBeenCalledWith(route, 'Noord');
+  await act(async () => [...element.querySelectorAll('button')].find(b => b.textContent === 'Opnieuw voorstellen')!.click());
+  expect(FakeWorker.instances[1].postMessage).toHaveBeenCalledWith({ data: network.data, start: '1', targetKm: 30, excludedSignatures: ['a'] });
+  await act(async () => { FakeWorker.instances[1].send({ type: 'option', direction: 'north', route: null }); FakeWorker.instances[1].send({ type: 'done' }); });
+  expect(element.textContent).toContain('Geen andere geschikte lus gevonden');
 });
 it('annuleert oude resultaten zodra de gekozen afstand verandert', async () => {
   const props = { network, start: '1', onDistance: vi.fn(), speed: 20, onChoose: vi.fn() };
@@ -45,4 +49,6 @@ it('annuleert oude resultaten zodra de gekozen afstand verandert', async () => {
   expect(worker.terminate).toHaveBeenCalled();
   await act(async () => worker.send({ type: 'option', direction: 'north', route }));
   expect(element.querySelector('.round-trip-options')).toBeNull(); expect(props.onChoose).not.toHaveBeenCalled();
+  await act(async () => element.querySelector('button')!.click());
+  expect(FakeWorker.instances[1].postMessage).toHaveBeenCalledWith({ data: network.data, start: '1', targetKm: 40, excludedSignatures: [] });
 });

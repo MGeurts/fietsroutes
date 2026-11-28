@@ -20,10 +20,11 @@
 
 Repository: [MGeurts/fietsroutes](https://github.com/MGeurts/fietsroutes).
 
-Webapp om fietsroutes op het officiële Vlaamse knooppuntennetwerk te plannen, te bewaren en op een smartphone te volgen. Gebouwd met React, TypeScript, Vite en Leaflet.
+Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Limburg te plannen, te bewaren en op een smartphone te volgen. Gebouwd met React, TypeScript, Vite en Leaflet.
 
 ## Documentatie
 
+- [Releasebeschrijving v1.4.0](docs/RELEASE-v1.4.0.md).
 - [Releasebeschrijving v1.3.1](docs/RELEASE-v1.3.1.md).
 - [Releasebeschrijving v1.3.0](docs/RELEASE-v1.3.0.md).
 - [Releasebeschrijving v1.2.0](docs/RELEASE-v1.2.0.md).
@@ -93,9 +94,11 @@ Met Flock is geen afzonderlijk serverproces nodig om de gebouwde app te openen. 
 
 ## Gegevens en beperkingen
 
-De meegeleverde snapshot van 24 november 2026 bevat **5.138 netwerkpunten**, waarvan **5.002 genummerd**, en **7.655 bruikbare trajecten**, waarvan **80 éénrichtingstrajecten**. Het aantal knooppunten en trajecten staat in de informatiemodal. De bron is [Toerisme Vlaanderen en de provinciale toeristische organisaties](https://metadata.vlaanderen.be/srv/api/records/c91e9b9d-6465-4dec-beeb-16fdc6d759a0).
+De Vlaamse snapshot van 28 november 2026 bevat **5.154 netwerkpunten**, waarvan **5.003 genummerd**, en **7.666 bruikbare trajecten**, waarvan **81 éénrichtingstrajecten**. Nederlands Limburg bevat **964 knooppunten** en **1.574 trajecten** op basis van OpenStreetMap. Het aantal knooppunten en trajecten staat in de informatiemodal. De bron is [Toerisme Vlaanderen en de provinciale toeristische organisaties](https://metadata.vlaanderen.be/srv/api/records/c91e9b9d-6465-4dec-beeb-16fdc6d759a0).
 
 Eénrichtingstrajecten zijn opgenomen in de toegestane richting. De importer sluit onduidelijke of ongeldige aansluitingen, geometriefouten en onbekende of tegenstrijdige richtingscodes uit. Daardoor is nog niet elke officiële verbinding routeerbaar. De [ontwikkelaarsdocumentatie](docs/ONTWIKKELING.md#netwerkgegevens) beschrijft de controles en tellingen.
+
+
 
 Kaarttegels, nieuwe plaatszoekopdrachten en het berekenen van aanrijroutes vereisen internet. GPX uit andere apps koppelen aan het knooppuntennetwerk, achtergrondnavigatie en gesproken afslagaanwijzingen zijn nog niet beschikbaar. De fietsmodus moet nog op echte Android- en iPhone-toestellen op de fiets worden getest.
 
@@ -114,7 +117,10 @@ npm run check:host
 
 ```powershell
 # Officiële netwerkgegevens opnieuw ophalen; daarna controleren en bouwen
-npm run data:update
+npm run data:vlaanderen
+
+# Nederlands Limburg ophalen via Overpass; daarna testen en bouwen
+npm run data:limburg
 
 # Logo-export voor Windows, Linux en vectorgebruik
 node scripts/export-logo.mjs
@@ -122,11 +128,21 @@ node scripts/export-logo.mjs
 
 De logo-export schrijft `public/logo.ico` (16–256 px), `public/logo.png` (512 × 512) en `public/logo.svg`. Het bestaande `public/icon.svg` blijft het favicon/PWA-icoon.
 
-`npm run data:refresh` vervangt alleen de lokale dataset. `npm run data:update` voert achtereenvolgens de refresh, tests en build inclusief ZIP uit. `package.json` gebruikt `^`-versiebereiken voor compatibele updates. `npm update` werkt afhankelijkheden binnen die bereiken bij en vernieuwt het lockbestand; `npm ci` installeert juist de vastgelegde versies uit het lockbestand. Updates worden dus niet tijdens het draaien van de app gedownload. `npm update` werkt alleen afhankelijkheden bij; voer daarna tests en een build uit. Geen van deze opdrachten uploadt automatisch naar Antagonist.
+`npm run data:refresh` vervangt alleen de lokale dataset. `npm run data:vlaanderen` voert achtereenvolgens de refresh, tests en build inclusief ZIP uit. `package.json` gebruikt `^`-versiebereiken voor compatibele updates. `npm update` werkt afhankelijkheden binnen die bereiken bij en vernieuwt het lockbestand; `npm ci` installeert juist de vastgelegde versies uit het lockbestand. Updates worden dus niet tijdens het draaien van de app gedownload. `npm update` werkt alleen afhankelijkheden bij; voer daarna tests en een build uit. Geen van deze opdrachten uploadt automatisch naar Antagonist.
 
 ## Bronvermelding
 
 - Netwerkgegevens: Toerisme Vlaanderen en de provinciale toeristische organisaties, <a href="https://data.vlaanderen.be/doc/licentie/modellicentie-gratis-hergebruik/v1.0" target="_blank" rel="noopener noreferrer">modellicentie voor gratis hergebruik</a>.
+- Nederlands Limburg: [OpenStreetMap-bijdragers (ODbL 1.0)](https://www.openstreetmap.org/copyright). `npm run data:limburg` haalt onderstaande Overpass-query automatisch op, importeert de gegevens, voert tests uit en bouwt de app inclusief ZIP. Alleen importeren kan met `npm run data:limburg:refresh`. Een bestaande JSON-export verwerken kan met `npm run data:limburg:refresh -- bestand.json`; de laatst opgehaalde export hergebruiken kan met `npm run data:limburg:refresh -- --cached`. Voer na een afzonderlijke import zelf tests en build uit. De import gebruikt uitsluitend doorlopende knooppuntrelaties en controleert de rijrichting per traject. De app koppelt de snapshot alleen aan Vlaamse knooppunten waarvoor ook de geometrie overeenkomt.
+
+```overpass
+[out:json][timeout:120];
+area["ISO3166-2"="NL-LI"]->.limburg;
+rel(area.limburg)["route"="bicycle"]["network:type"="node_network"];
+out body;
+>;
+out body;
+```
 - Kaartgegevens: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-bijdragers</a>, ODbL.
 - Fietskaart: <a href="https://www.cyclosm.org/" target="_blank" rel="noopener noreferrer">CyclOSM</a>.
 - Voor de openbare OSM-tegels geldt het <a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener noreferrer">tegelgebruiksbeleid</a>, dat offline bulkdownloads uitsluit.

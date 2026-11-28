@@ -41,9 +41,15 @@ it('importeert expliciete Eenrichting, behoudt tweerichting en weigert onbekende
 });
 it('bevat echte eenrichtingsbrontrajecten uitsluitend in hun toegestane richting',()=>{
   const data=JSON.parse(readFileSync('public/data/network.json','utf8')) as Dataset,n=createNetwork(data);
-  const directed=data.edges.filter(e=>e.oneWay); expect(directed.length).toBe(80);
+  const directed=data.edges.filter(e=>e.oneWay);
+  expect(directed.length).toBeGreaterThan(0);
+  expect(directed.length).toBe(data.report.oneWayEdges);
   for(const edge of directed){
-    expect(n.adjacency.get(edge.from)!.some(s=>s.edge.id===edge.id&&s.to===edge.to)).toBe(true);
-    expect(n.adjacency.get(edge.to)!.some(s=>s.edge.id===edge.id&&s.to===edge.from)).toBe(false);
+    // A directed loop has the same endpoints; count steps to detect a reversed copy.
+    const steps=[...new Set([edge.from,edge.to])].flatMap(id=>n.adjacency.get(id)!).filter(s=>s.edge===edge);
+    expect(steps).toHaveLength(1);
+    expect(steps[0].from).toBe(edge.from);
+    expect(steps[0].to).toBe(edge.to);
+    expect(steps[0].coordinates).toEqual(edge.coordinates);
   }
 });

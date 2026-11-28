@@ -39,7 +39,7 @@ Eerste publieke release van de volledig opnieuw gebouwde webapp om fietstochten 
 
 Snapshot van 21 november 2026: 5.138 netwerkpunten, waarvan 5.002 genummerd, en 7.575 bruikbare trajecten. Bron: Toerisme Vlaanderen en provinciale toeristische organisaties. 165 brontrajecten zijn uitgesloten wegens richting, ontbrekende/onduidelijke aansluiting of ongeldige geometrie. Niet elke officiële verbinding is daardoor routeerbaar.
 
-Verversen gebeurt bewust met npm run data:update: importeren, controleren, testen, bouwen en ZIP vernieuwen. Er is geen periodieke bronimport of automatische hostingupload ingesteld.
+Verversen gebeurt bewust met npm run data:vlaanderen: importeren, controleren, testen, bouwen en ZIP vernieuwen. Er is geen periodieke bronimport of automatische hostingupload ingesteld.
 
 ## Installatie op Antagonist Slim
 
