@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { Bike, Zap, Star, FolderOpen, Check, Trash2, Upload, Download } from "lucide-react";
+import { Modal } from "./Modal";
+import { downloadFile } from "../domain/gpx";
+import type { SavedRoute } from "../domain/storage";
+interface Props {
+  library: SavedRoute[];
+  activeId: string | null;
+  onPersist: (routes: SavedRoute[]) => boolean;
+  onOpen: (route: SavedRoute) => void;
+  onDeactivate: () => void;
+  onImport: () => void;
+  onClose: () => void;
+}
+export function LibraryDialog({
+  library,
+  activeId,
+  onPersist,
+  onOpen,
+  onDeactivate,
+  onImport,
+  onClose,
+}: Props) {
+  const [libraryQuery, setLibraryQuery] = useState("");
+  return (
+    <Modal title="Mijn routes" close={onClose}>
+      <p className="muted">
+        Je routes worden op dit apparaat bewaard. Gebruik een backup om ze over te zetten.
+      </p>
+      <input
+        className="name-input"
+        placeholder="Zoek in je routes"
+        aria-label="Zoek in je routes"
+        value={libraryQuery}
+        onChange={(e) => setLibraryQuery(e.target.value)}
+      />
+      <div className="library-list">
+        {library.length === 0 && (
+          <div className="empty-route">
+            <FolderOpen size={32} />
+            <h3>Je eerste route wacht op je</h3>
+            <p>Plan een tocht en kies Bewaren.</p>
+          </div>
+        )}
+        {library
+          .filter((r) => r.name.toLowerCase().includes(libraryQuery.toLowerCase()))
+          .sort(
+            (a, b) =>
+              Number(b.favorite) - Number(a.favorite) || b.updatedAt.localeCompare(a.updatedAt),
+          )
+          .map((r) => (
+            <div className={`library-item ${r.id === activeId ? "is-active" : ""}`} key={r.id}>
+              <button
+                aria-label={r.favorite ? "Favoriet verwijderen" : "Favoriet maken"}
+                onClick={() =>
+                  onPersist(
+                    library.map((item) =>
+                      item.id === r.id ? { ...item, favorite: !item.favorite } : item,
+                    ),
+                  )
+                }
+              >
+                <Star size={20} fill={r.favorite ? "#f4bd42" : "none"} />
+              </button>
+              <button className="library-open" onClick={() => onOpen(r)}>
+                <strong>{r.name}</strong>
+                <span
+                  className="library-bike-profile"
+                  title={`Bewaard met ${r.speed === undefined ? "standaardprofiel: " : ""}${({ 15: "Stadsfiets", 18: "Toerfiets", 20: "E-bike", 25: "Racefiets" } as Record<number, string>)[r.speed ?? 20]} · ${r.speed ?? 20} km/u`}
+                >
+                  <span className="library-bike-icon" aria-hidden="true">
+                    <Bike size={18} />
+                    {(r.speed ?? 20) === 20 && <Zap size={10} />}
+                  </span>
+                  {
+                    (
+                      {
+                        15: "Stadsfiets",
+                        18: "Toerfiets",
+                        20: "E-bike",
+                        25: "Racefiets",
+                      } as Record<number, string>
+                    )[r.speed ?? 20]
+                  }
+                </span>
+                {r.id === activeId && (
+                  <span className="library-active-label">
+                    <Check size={12} aria-hidden="true" />
+                    Geopend
+                  </span>
+                )}
+                <small>
+                  {r.stops.length} gekozen knooppunten ·{" "}
+                  {new Date(r.updatedAt).toLocaleString("nl-BE", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
+                </small>
+              </button>
+              <button
+                aria-label={`Route ${r.name} verwijderen`}
+                onClick={() => {
+                  if (window.confirm(`“${r.name}” verwijderen uit de bibliotheek?`)) {
+                    if (onPersist(library.filter((item) => item.id !== r.id)) && activeId === r.id)
+                      onDeactivate();
+                  }
+                }}
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
+          ))}
+      </div>
+      <div className="modal-actions">
+        <button onClick={() => onImport()}>
+          <Upload size={18} />
+          Backup importeren
+        </button>
+        <button
+          disabled={!library.length}
+          onClick={() =>
+            downloadFile(
+              JSON.stringify({ version: 1, routes: library }, null, 2),
+              "fietsroutes-backup.json",
+              "application/json",
+            )
+          }
+        >
+          <Download size={18} />
+          Backup downloaden
+        </button>
+      </div>
+    </Modal>
+  );
+}

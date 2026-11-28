@@ -96,3 +96,7 @@ Bij geheugen- of tijdslimieten toont de import voortaan de exacte Overpass-meldi
 Bij EPERM, EACCES of EBUSY probeert de importer atomair vervangen enkele keren opnieuw. Het doelbestand wordt niet vooraf verwijderd. Blijft de fout optreden, controleer of een editor, antivirusprogramma of ander proces het bestand vasthoudt en of je schrijfrechten hebt. De foutmelding vermeldt het behouden tijdelijke bestand. Na een geslaagde WFS-download hoef je niet opnieuw te downloaden: gebruik `npm run data:refresh -- --cached`, gevolgd door `npm test` en `npm run build`. Dit verwerkt de bestaande .cache/wfs-source.json opnieuw. Ook de toerisme-import gebruikt deze vervangingslogica.
 
 De Limburg-import weigert een daling van meer dan 30% in trajecten of knooppunten ten opzichte van de bestaande snapshot. Dit geldt ook voor een lokaal exportbestand en `--cached`. Bij afwijzing blijft de bestaande dataset behouden; controleer de bronexport voordat je opnieuw importeert.
+
+## Codewijzigingen controleren
+
+Gebruik `npm run check` vóór publiceren. Dit voert lint, formattercontrole, TypeScript, alle tests en de build met ZIP uit. `npm run format` herstelt de opmaak. De CI-workflow voert dezelfde stappen uit; brondata worden daarbij niet vernieuwd.

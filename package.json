@@ -1,7 +1,7 @@
 {
   "name": "fietsroutes-vlaanderen",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -15,7 +15,12 @@
     "data:refresh": "node scripts/import-network.mjs",
     "data:limburg": "npm run data:limburg:refresh && npm test && npm run build",
     "data:vlaanderen": "npm run data:refresh && npm test && npm run build",
-    "data:limburg:refresh": "node --use-system-ca scripts/import-limburg.mjs"
+    "data:limburg:refresh": "node --use-system-ca scripts/import-limburg.mjs",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "format": "biome format . --write",
+    "typecheck": "tsc -b",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
   },
   "overrides": {
     "glob": "^14.0.6",
@@ -30,6 +35,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

@@ -1,15 +1,22 @@
-export function roundTripName(startNumber: string | null, meters: number, direction?: string): string {
-  const length = (meters / 1000).toLocaleString('nl-BE', { maximumFractionDigits: 1 });
-  return `${startNumber ? `${startNumber} - ` : ''}Rondrit${direction ? ` ${direction}` : ''} ${length} km`;
+export function roundTripName(
+  startNumber: string | null,
+  meters: number,
+  direction?: string,
+): string {
+  const length = (meters / 1000).toLocaleString("nl-BE", { maximumFractionDigits: 1 });
+  return `${startNumber ? `${startNumber} - ` : ""}Rondrit${direction ? ` ${direction}` : ""} ${length} km`;
 }
 export function gpxFilename(name: string): string {
   // Preserve decimal commas. Remove only characters forbidden in Windows filenames.
-  const safe = name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').trim().replace(/[. ]+$/g, '');
-  return `${safe || 'fietsroute'}.gpx`;
+  const safe = name
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
+    .trim()
+    .replace(/[. ]+$/g, "");
+  return `${safe || "fietsroute"}.gpx`;
 }
 export function copyRouteName(name: string, existingNames: string[]): string {
-  const base = (name.trim() || 'Mijn fietsroute').replace(/(?:\s+\(kopie(?:\s+\d+)?\))+$/i, '');
-  const normalize = (value: string) => value.trim().toLocaleLowerCase('nl-BE');
+  const base = (name.trim() || "Mijn fietsroute").replace(/(?:\s+\(kopie(?:\s+\d+)?\))+$/i, "");
+  const normalize = (value: string) => value.trim().toLocaleLowerCase("nl-BE");
   const taken = new Set(existingNames.map(normalize));
   let number = 1;
   for (const existing of existingNames) {
@@ -27,7 +34,12 @@ export function copyRouteName(name: string, existingNames: string[]): string {
   return candidate;
 }
 
-export function suggestedRouteName(startNumber: string, endNumber: string, meters: number, closed: boolean): string {
-  const length = (meters / 1000).toLocaleString('nl-BE', { maximumFractionDigits: 1 });
-  return [startNumber, closed ? 'Rondrit' : 'Naar ' + endNumber, length + ' km'].join(' - ');
+export function suggestedRouteName(
+  startNumber: string,
+  endNumber: string,
+  meters: number,
+  closed: boolean,
+): string {
+  const length = (meters / 1000).toLocaleString("nl-BE", { maximumFractionDigits: 1 });
+  return [startNumber, closed ? "Rondrit" : "Naar " + endNumber, length + " km"].join(" - ");
 }

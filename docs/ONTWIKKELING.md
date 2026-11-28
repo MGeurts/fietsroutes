@@ -13,7 +13,7 @@ De app gebruikt React, TypeScript, Vite, Leaflet en een eigen serviceworker met 
 | `web/index.html` | HTML-ingang voor Vite; buiten de documentroot houden. |
 | `src/App.tsx` | Routebewerkingen, schermen, kaartkeuze, bibliotheek en fietsmodus. |
 | `src/components/MapView.tsx` | Leaflet, kaartlagen, puntmarkeringen, aanrijroute, zoomevents en centreren. |
-| `src/domain/network.ts` | Gegevensmodel, graaf, kortste paden, rondritten en GPS-voortgang. |
+| `src/domain/network.ts` | Gegevensmodel, graaf, kortste paden en GPS-voortgang. |
 | `src/domain/spatialIndex.ts` | Ruimtelijke rasterindex voor zichtbare trajecten, knooppunten en richtingspijlen. |
 | `src/components/RoutePointList.tsx` | Gememoiseerde knooppuntenlijst; stabiele callbacks voorkomen hertekenen bij GPS-updates. |
 | `src/domain/draft.ts`, `src/useRouteDraft.ts` | Gevalideerde lokale herstelkopie, opslag vóór afsluiten en vertrekbeveiliging. |
@@ -215,3 +215,31 @@ De app laadt network.json en network-nl-limburg.json. regionalNetwork.ts koppelt
 reverseRoute.ts behoudt de bezochte knooppunten als ankers en kiest via dynamisch programmeren de kortste toegestane verbinding over bijbehorende richtingspunten. Nabije gelijk genummerde punten binnen 40 meter en korte bestaande verbindingen tussen hetzelfde knooppuntnummer worden als alternatieven behandeld. Opeenvolgende bronvermeldingen van hetzelfde knooppunt worden samengenomen; een gesloten route blijft gesloten. Ongedaan maken herstelt de oorspronkelijke keuze.
 
 De Limburg-import downloadt een volledige Overpass-export of verwerkt een lokaal bestand/--cached. Een daling van meer dan 30% in trajecten of knooppunten wordt vóór vervanging geweigerd. Tests omvatten Maastricht 03–11, beide rijrichtingen, gesloten routes, bronkoppelingen en behoud van de bestaande snapshot bij onvolledige imports.
+
+## Codekwaliteit en verantwoordelijkheden
+
+- App.tsx verbindt de domeinfuncties en bediening. useNetworkLoader.ts verzorgt ophalen, validatie, herstel en deellinks; useRouteHistory.ts beheert bewerkingen en undo/redo in één atomaire toestand. useRouteLibrary.ts beschermt opslag en verwerkt wijzigingen uit andere tabbladen. usePauseProposal.ts beheert routeringsverzoeken, annuleren en de timeout van pauzeplaatsen.
+- Modal, LibraryDialog en UnsavedChangesDialog bevatten de bijbehorende dialoogweergave. Bewaren of vervangen blijft een expliciete actie in App.
+- datasetValidation.ts controleert externe JSON vóór samenvoegen én het samengestelde netwerk: versie, metadata, unieke knooppunt- en traject-ID’s, WGS84-coördinaten, bestaande eindpunten, geometrie, booleaanse rijrichtingen en rapporttellingen. Ontbrekende beschrijvende netwerk-/eigenaarlabels worden naar een lege string genormaliseerd zonder invoer te muteren. Structureel ongeldige data worden niet als TypeScript Dataset vertrouwd.
+- junctionIdentity.ts is de gedeelde definitie van een logisch knooppunt voor omkeren en luscontrole. Gelijke nummers binnen 40 meter worden gegroepeerd; een bestaande bronverbinding tussen hetzelfde nummer kan tot 350 meter overbruggen. De groepen zijn transitief en hebben een stabiele sleutel. Identiteit maakt nooit een nieuwe berijdbare graafverbinding. Bronkoppelingen behouden hun afzonderlijke geometrische bewijs (drie monsters; 15 meter nabijheid en 10 meter afwijking). Een extra richtingspunt vereist bewijs uit dezelfde OSM-relatie en maximaal 40 meter afstand. Alle toleranties staan in junctionIdentityPolicy.
+- routingErrors.ts onderscheidt NoRouteError (verwacht, kandidaat overslaan) van UnknownJunctionError (ongeldige invoer). Rondritzoeken en omkeren vangen alleen NoRouteError af. Programmeerfouten worden doorgegeven; de worker toont ze via de foutmelding in de keuzedialoog. De oude afzonderlijke rondritzoeker en de overbodige 15%-herhalingsscore zijn verwijderd: alle zoekpaden gebruiken dezelfde rondritvalidatie.
+
+### Controles voor wijzigingen
+
+Voer npm run check uit voor lint, formattercontrole, TypeScript, alle tests en een productiebuild inclusief gecontroleerde ZIP. De afzonderlijke opdrachten zijn npm run lint, npm run format:check, npm run typecheck, npm test en npm run build. npm run format past de formattering toe. GitHub Actions voert dezelfde controles na npm ci uit.
+
+Biome is vastgelegd in package-lock.json en verzorgt formattering en gerichte correctheidsregels (ongebruikte imports/variabelen, onbereikbare code, dubbele sleutels/cases, debugger en onveilige finally-blokken). Dit werkt met de gebruikte TypeScript 7-versie. Code, scripts en configuratie worden geformatteerd; snapshots, lockbestand en gegenereerde build-/releasebestanden blijven buiten de formatter.
+
+### Teststrategie
+
+Kleine vaste netwerken testen richtingspunten, bronaliases, gelijke nummers op verschillende locaties, verboden verbindingen, gesloten routes en puntlimieten. Invarianten: identiteit verandert geen routeerbaarheid, omkeren respecteert richting, alleen het eindbezoek mag de start sluiten en een gekozen rondrit behoudt de knooppuntvolgorde. De Maastricht- en snapshottests blijven als integratiecontroles bestaan. Ongeldige JSON, foutieve tellingen, ontbrekende aansluitingen en corrupte opslag worden afzonderlijk getest. React-tests controleren gebatchte undo/redo, annuleren en late netwerkantwoorden, foutieve deellinks, routeherstel, offline pauzevoorstellen en timeoutgedrag.
+
+Nieuwe brongevallen krijgen eerst een kleine reproduceerbare fixture, aangevuld met een snapshotregressie waar nodig. Tests doen geen aanvragen naar publieke kaart- of routeringsdiensten. De volledige suite vervangt geen GPS-praktijktest op een telefoon.
+
+De rondritcontrole bewaart ook de afgelegde afstand binnen opeenvolgende bronpunten van hetzelfde logische knooppunt. Een uitstulping van minstens 80 meter die binnen 40 meter terugkomt en meer dan driemaal de rechtstreekse afstand aflegt, wordt afgewezen. Dit voorkomt onder meer het ommetje bij knooppunt 252 aan de Heiwijkerweg. Gewoon doorrijden over verspreide bronpunten blijft toegestaan; er wordt geen fictieve verbinding tussen wegzijden aangelegd. Een strengere controle kan betekenen dat voor een richting geen nieuw alternatief beschikbaar is.
+
+### Gerichte lokale aansluiting bij 252
+
+`networkCorrections.ts` voegt uitsluitend in het afgeleide appnetwerk de aansluiting `local:252:right-turn` van bronpunt 5429160 naar 5433031 toe. De gebruiker heeft de rechtstreekse afslag bevestigd: komende van 251 kan de fietser rechtsaf naar de Graafgracht richting 62. In de omgekeerde richting blijven brontrajecten 4990 en 14198 via het noordelijke punt 5434665 verplicht. Deze noodzakelijke oversteek wordt niet als ongewenste uitstulping afgewezen door de rondritcontrole.
+
+Dit is een expliciete lokale correctie, geen algemene regel voor gelijk genummerde punten. De originele download blijft intact. De correctie is idempotent en controleert nummers, posities (maximaal 5 meter afwijking), brontrajecten en rijrichtingen; bij gewijzigde brondata wordt ze niet toegepast. De toegepaste aansluiting telt als één extra eenrichtingstraject in het afgeleide netwerk. Tests controleren 251–62 in beide richtingen, bronbehoud en uitschakeling bij gewijzigde aansluitingen.

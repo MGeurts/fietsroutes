@@ -24,6 +24,7 @@ Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Li
 
 ## Documentatie
 
+- [Releasebeschrijving v1.4.1](docs/RELEASE-v1.4.1.md).
 - [Releasebeschrijving v1.4.0](docs/RELEASE-v1.4.0.md).
 - [Releasebeschrijving v1.3.1](docs/RELEASE-v1.3.1.md).
 - [Releasebeschrijving v1.3.0](docs/RELEASE-v1.3.0.md).
@@ -107,13 +108,12 @@ De kaart gebruikt een ruimtelijke index en hergebruikt zichtbare lijnen, knooppu
 ## Controles en onderhoud
 
 ```powershell
-npm test
-npm run build
+npm run check
 npm audit
 npm run check:host
 ```
 
-`check:host` vereist een draaiende Flock-site. De geautomatiseerde tests controleren onder meer routering, de officiële snapshot, GPS, zoekopdrachten, knooppuntrollen, deelafstanden en tijden, bestandsnamen en kopienummering. GitHub Actions voert installatie, tests en build uit bij push en pull request.
+`check:host` vereist een draaiende Flock-site. De geautomatiseerde tests controleren onder meer routering, de officiële snapshot, GPS, zoekopdrachten, knooppuntrollen, deelafstanden en tijden, bestandsnamen en kopienummering. `npm run check` voert lint, formattercontrole, TypeScript, alle tests en de build inclusief ZIP uit. Gebruik `npm run format` om de opmaak te herstellen. GitHub Actions voert dezelfde controles uit na installatie bij push en pull request.
 
 ```powershell
 # Officiële netwerkgegevens opnieuw ophalen; daarna controleren en bouwen
