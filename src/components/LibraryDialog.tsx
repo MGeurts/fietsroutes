@@ -27,6 +27,7 @@ export function LibraryDialog({
 }: Props) {
   const [libraryQuery, setLibraryQuery] = useState("");
   const [qrImport, setQrImport] = useState(false);
+  if (qrImport) return <QrRouteImport onImport={onImportQr} onClose={() => setQrImport(false)} />;
   return (
     <Modal title="Mijn routes" close={onClose}>
       <p className="muted">
@@ -125,7 +126,7 @@ export function LibraryDialog({
       <div className="modal-actions">
         <button onClick={() => setQrImport((value) => !value)}>
           <QrCode size={18} />
-          QR-code importeren
+          QR code scannen
         </button>
         <button onClick={() => onImport()}>
           <Upload size={18} />
@@ -145,7 +146,6 @@ export function LibraryDialog({
           Backup downloaden
         </button>
       </div>
-      {qrImport && <QrRouteImport onImport={onImportQr} onClose={() => setQrImport(false)} />}
     </Modal>
   );
 }

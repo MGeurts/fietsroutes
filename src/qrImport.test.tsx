@@ -13,11 +13,14 @@ beforeEach(() => {
   element = document.createElement("div");
   root = createRoot(element);
   decoder.mockReset();
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 afterEach(async () => {
   await act(async () => root.unmount());
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, "mediaDevices");
 });
 it("leest bestaande QR-deellinks, inclusief Nederlandse punten en routenaam", () => {
   expect(parseRouteShareUrl(routeShareUrl(["1", "nl:2", "1"], "Bos & café"))).toEqual({
@@ -36,7 +39,7 @@ it.each([
 ])("weigert ongeldige QR-inhoud (%#)", (value) =>
   expect(() => parseRouteShareUrl(value)).toThrow("geen geldige"),
 );
-it("bevestigt een gelezen route expliciet en houdt opslagfouten zichtbaar", async () => {
+it("importeert een gelezen link direct en houdt opslagfouten zichtbaar", async () => {
   const onImport = vi.fn(() => {
       throw Error("Opslag vol");
     }),
@@ -53,18 +56,11 @@ it("bevestigt een gelezen route expliciet en houdt opslagfouten zichtbaar", asyn
   await act(async () =>
     [...element.querySelectorAll("button")].find((b) => b.textContent === "Link lezen")!.click(),
   );
-  expect(onImport).not.toHaveBeenCalled();
-  expect(element.textContent).toContain("Test");
-  await act(async () =>
-    [...element.querySelectorAll("button")]
-      .find((b) => b.textContent === "Route importeren")!
-      .click(),
-  );
   expect(onImport).toHaveBeenCalledWith({ stops: ["1", "2"], name: "Test" });
   expect(onClose).not.toHaveBeenCalled();
   expect(element.querySelector("[role=alert]")?.textContent).toBe("Opslag vol");
 });
-it("stopt een camerastream die pas na sluiten beschikbaar komt", async () => {
+it("opent direct een cameradialoog en stopt een laat beschikbare stream bij sluiten", async () => {
   let resolve!: (stream: MediaStream) => void;
   const stop = vi.fn(),
     getUserMedia = vi.fn(
@@ -78,11 +74,7 @@ it("stopt een camerastream die pas na sluiten beschikbaar komt", async () => {
     {} as CanvasRenderingContext2D,
   );
   await act(async () => root.render(<QrRouteImport onImport={vi.fn()} onClose={vi.fn()} />));
-  await act(async () =>
-    [...element.querySelectorAll("button")]
-      .find((b) => b.textContent === "Camera starten")!
-      .click(),
-  );
+  expect(element.querySelector("dialog h2")?.textContent).toBe("QR code scannen");
   expect(getUserMedia).toHaveBeenCalledWith({
     video: { facingMode: { ideal: "environment" } },
     audio: false,
@@ -90,9 +82,8 @@ it("stopt een camerastream die pas na sluiten beschikbaar komt", async () => {
   await act(async () => root.render(null));
   await act(async () => resolve({ getTracks: () => [{ stop }] } as unknown as MediaStream));
   expect(stop).toHaveBeenCalled();
-  Reflect.deleteProperty(navigator, "mediaDevices");
 });
-it("scant een camerabeeld en stopt de camera vóór de importbevestiging", async () => {
+it("importeert een cameracode direct éénmaal en stopt de camera", async () => {
   const stop = vi.fn();
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
@@ -106,20 +97,15 @@ it("scant een camerabeeld en stopt de camera vóór de importbevestiging", async
     getImageData: () => ({ data: new Uint8ClampedArray(40000), width: 100, height: 100 }),
   } as unknown as CanvasRenderingContext2D);
   decoder.mockReturnValue({ data: routeShareUrl(["1", "2"], "Camera-route") });
-  const onImport = vi.fn();
-  await act(async () => root.render(<QrRouteImport onImport={onImport} onClose={vi.fn()} />));
-  await act(async () =>
-    [...element.querySelectorAll("button")]
-      .find((b) => b.textContent === "Camera starten")!
-      .click(),
-  );
-  expect(element.textContent).toContain("Camera-route");
+  const onImport = vi.fn(),
+    onClose = vi.fn();
+  await act(async () => root.render(<QrRouteImport onImport={onImport} onClose={onClose} />));
+  expect(onImport).toHaveBeenCalledExactlyOnceWith({ name: "Camera-route", stops: ["1", "2"] });
+  expect(onClose).toHaveBeenCalledOnce();
   expect(stop).toHaveBeenCalled();
-  expect(onImport).not.toHaveBeenCalled();
   expect(element.querySelector("video")).toBeNull();
-  Reflect.deleteProperty(navigator, "mediaDevices");
 });
-it("leest een QR-afbeelding lokaal en sluit de bitmap na gebruik", async () => {
+it("importeert een QR-afbeelding direct en sluit de bitmap", async () => {
   const close = vi.fn();
   vi.stubGlobal(
     "createImageBitmap",
@@ -140,14 +126,7 @@ it("leest een QR-afbeelding lokaal en sluit de bitmap na gebruik", async () => {
     });
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  expect(element.textContent).toContain("Foto");
   expect(close).toHaveBeenCalled();
-  expect(onImport).not.toHaveBeenCalled();
-  await act(async () =>
-    [...element.querySelectorAll("button")]
-      .find((b) => b.textContent === "Route importeren")!
-      .click(),
-  );
   expect(onClose).toHaveBeenCalled();
   expect(onImport).toHaveBeenCalledWith({ name: "Foto", stops: ["1", "2"] });
 });

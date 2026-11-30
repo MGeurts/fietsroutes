@@ -24,6 +24,7 @@ Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Li
 
 ## Documentatie
 
+- [Releasebeschrijving v1.4.3](docs/RELEASE-v1.4.3.md).
 - [Releasebeschrijving v1.4.2](docs/RELEASE-v1.4.2.md).
 - [Releasebeschrijving v1.4.1](docs/RELEASE-v1.4.1.md).
 - [Releasebeschrijving v1.4.0](docs/RELEASE-v1.4.0.md).

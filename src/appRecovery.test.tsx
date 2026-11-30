@@ -97,6 +97,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   element.remove();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 it("laat de foutmelding over automatisch herstel na negen seconden verdwijnen zonder de beschadigde kopie te overschrijven", async () => {
@@ -144,6 +145,7 @@ it("verplaatst start/einde van een rondrit naar een tussenpunt en ondersteunt on
 });
 it("importeert een QR-deellink in Mijn routes zonder de werkroute te vervangen", async () => {
   writeDraft(draft);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   await act(async () => root.render(<App />));
   await act(async () =>
     element.querySelector<HTMLButtonElement>('[aria-label="Mijn routes"]')!.click(),
@@ -154,7 +156,7 @@ it("importeert een QR-deellink in Mijn routes zonder de werkroute te vervangen",
         .find((button) => button.textContent?.trim() === label)!
         .click(),
     );
-  await click("QR-code importeren");
+  await click("QR code scannen");
   async function link(stops: string) {
     await act(async () => {
       const input = element.querySelector<HTMLInputElement>("#qr-link")!;
@@ -165,7 +167,6 @@ it("importeert een QR-deellink in Mijn routes zonder de werkroute te vervangen",
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await click("Link lezen");
-    await click("Route importeren");
   }
   await link("1,404");
   expect(readLibrary()).toEqual([]);

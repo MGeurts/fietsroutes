@@ -1,3 +1,4 @@
+import { Modal } from "./Modal";
 import { useEffect, useRef, useState } from "react";
 import { parseRouteShareUrl, type SharedRouteInput } from "../domain/sharing";
 
@@ -8,10 +9,10 @@ interface Props {
 
 export function QrRouteImport({ onImport, onClose }: Props) {
   const video = useRef<HTMLVideoElement>(null);
-  const [scanning, setScanning] = useState(false),
+  const [scanning, setScanning] = useState(true),
     [error, setError] = useState("");
-  const [candidate, setCandidate] = useState<SharedRouteInput | null>(null),
-    [link, setLink] = useState("");
+  const [link, setLink] = useState("");
+  const importing = useRef(false);
   const alive = useRef(true),
     uploadGeneration = useRef(0);
   useEffect(() => {
@@ -24,10 +25,13 @@ export function QrRouteImport({ onImport, onClose }: Props) {
   function decode(value: string) {
     setScanning(false);
     try {
-      setCandidate(parseRouteShareUrl(value));
-      setError("");
+      if (importing.current) return;
+      const route = parseRouteShareUrl(value);
+      importing.current = true;
+      onImport(route);
+      onClose();
     } catch (cause) {
-      setCandidate(null);
+      importing.current = false;
       setError((cause as Error).message);
     }
   }
@@ -103,7 +107,7 @@ export function QrRouteImport({ onImport, onClose }: Props) {
     const generation = ++uploadGeneration.current;
     setScanning(false);
     setError("");
-    setCandidate(null);
+    importing.current = false;
     let bitmap: ImageBitmap | undefined;
     try {
       if (file.size > 10000000) throw Error("Kies een QR-afbeelding kleiner dan 10 MB.");
@@ -127,90 +131,71 @@ export function QrRouteImport({ onImport, onClose }: Props) {
     }
   }
   return (
-    <section className="qr-route-import" aria-label="Route via QR-code importeren">
-      <h3>QR-code importeren</h3>
-      <p>
-        Scan de QR-code van een gedeelde route. De route wordt na bevestiging aan Mijn routes
-        toegevoegd.
-      </p>
-      <div className="modal-actions">
-        <button
-          onClick={() => {
-            uploadGeneration.current++;
-            setCandidate(null);
-            setError("");
-            setScanning((value) => !value);
-          }}
-        >
-          {scanning ? "Camera stoppen" : "Camera starten"}
-        </button>
-        <button onClick={onClose}>Sluiten</button>
-      </div>
-      {scanning && (
-        <video
-          ref={video}
-          autoPlay
-          muted
-          playsInline
-          className="qr-camera"
-          aria-label="QR-camera"
-        />
-      )}
-      <label className="field-label" htmlFor="qr-image">
-        QR-afbeelding kiezen
-      </label>
-      <input
-        id="qr-image"
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          void image(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      <label className="field-label" htmlFor="qr-link">
-        Of plak de deellink
-      </label>
-      <input
-        id="qr-link"
-        className="name-input"
-        value={link}
-        onChange={(e) => {
-          uploadGeneration.current++;
-          setLink(e.target.value);
-          setCandidate(null);
-        }}
-      />
-      <button
-        disabled={!link.trim()}
-        onClick={() => {
-          uploadGeneration.current++;
-          decode(link);
-        }}
-      >
-        Link lezen
-      </button>
-      {candidate && (
-        <div>
-          <p>
-            <strong>{candidate.name}</strong> · {candidate.stops.length} routepunten
-          </p>
+    <Modal title="QR code scannen" close={onClose}>
+      <section className="qr-route-import" aria-label="Route via QR-code importeren">
+        <p>
+          Richt de camera op de QR-code. Een geldige route wordt automatisch aan Mijn routes
+          toegevoegd.
+        </p>
+        <div className="modal-actions">
           <button
-            className="primary"
             onClick={() => {
-              try {
-                onImport(candidate);
-                onClose();
-              } catch (cause) {
-                setError((cause as Error).message);
-              }
+              uploadGeneration.current++;
+              importing.current = false;
+              setError("");
+              setScanning((value) => !value);
             }}
           >
-            Route importeren
+            {scanning ? "Camera stoppen" : "Camera starten"}
           </button>
+          <button onClick={onClose}>Sluiten</button>
         </div>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+        {scanning && (
+          <video
+            ref={video}
+            autoPlay
+            muted
+            playsInline
+            className="qr-camera"
+            aria-label="QR-camera"
+          />
+        )}
+        <label className="field-label" htmlFor="qr-image">
+          QR-afbeelding kiezen
+        </label>
+        <input
+          id="qr-image"
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            void image(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <label className="field-label" htmlFor="qr-link">
+          Of plak de deellink
+        </label>
+        <input
+          id="qr-link"
+          className="name-input"
+          value={link}
+          onChange={(e) => {
+            uploadGeneration.current++;
+            setLink(e.target.value);
+            importing.current = false;
+          }}
+        />
+        <button
+          disabled={!link.trim()}
+          onClick={() => {
+            uploadGeneration.current++;
+            decode(link);
+          }}
+        >
+          Link lezen
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </section>
+    </Modal>
   );
 }
