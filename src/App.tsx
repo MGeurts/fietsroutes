@@ -65,6 +65,8 @@ import { RidePanels } from "./components/RidePanels";
 import { UpdateNotice } from "./components/UpdateNotice";
 import { readRecovery, type RouteDraft } from "./domain/draft";
 import { useRouteDraft } from "./useRouteDraft";
+import { useViewportHeight } from "./useViewportHeight";
+import type { CSSProperties } from "react";
 
 const LibraryDialog = lazy(() =>
   import("./components/LibraryDialog").then((module) => ({ default: module.LibraryDialog })),
@@ -97,6 +99,7 @@ const ShareRoute = lazy(() =>
 const km = (m: number) => (m / 1000).toLocaleString("nl-BE", { maximumFractionDigits: 1 });
 
 export default function App() {
+  const viewportHeight = useViewportHeight();
   const [recovery] = useState(readRecovery);
   const initial = useRef(
     new URLSearchParams(window.location.hash.slice(1)).has("route") ? null : recovery.draft,
@@ -501,7 +504,10 @@ export default function App() {
   );
 
   return (
-    <div className={`app ${riding ? "is-riding" : ""}`}>
+    <div
+      className={`app ${riding ? "is-riding" : ""}`}
+      style={{ "--app-height": `${viewportHeight}px` } as CSSProperties}
+    >
       <UpdateNotice
         riding={riding}
         preserve={draftBackup.flush}

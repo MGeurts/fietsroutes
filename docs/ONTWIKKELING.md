@@ -1,5 +1,7 @@
 # Ontwikkelaarsdocumentatie
 
+De apphoogte volgt `useViewportHeight.ts`: de kleinste waarde van `window.innerHeight` en de zichtbare `VisualViewport.height`. Resize-events houden rekening met browserbalken en schermrotatie; pinchzoom verandert de layout niet. De CSS-variabele `--app-height` begrenst de kaart en mobiele tabblalk samen. De afdrukweergave gebruikt een automatische hoogte. `viewportHeight.test.tsx` controleert de hoogteberekening en terugval zonder VisualViewport; controleer de onderste tabs ook op fysieke mobiele toestellen.
+
 ## Uitgangspunten
 
 De productieomgeving is **Antagonist.nl Slim shared hosting zonder Node.js**. Runtimecode draait in de browser; de webserver levert gebouwde HTML, JavaScript, CSS, afbeeldingen en de netwerksnapshot. Voeg geen Node-runtime, SSR-server, serverless functie of achtergrondproces toe als productievereiste. Node.js 26 en npm blijven lokale/CI-bouwgereedschappen. Zie [publiceren op Antagonist](ANTAGONIST.md).
