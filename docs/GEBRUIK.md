@@ -147,3 +147,13 @@ Een klik op een toeristische plaats in de routelijst centreert de kaart, markeer
 Kies in de kaartpopup Als pauzeplaats toevoegen. Kies een pauzetijd (of geen), bekijk de berekende extra afstand en bevestig. De app zoekt het dichtstbijzijnde genummerde knooppunt op de route en berekent afzonderlijk een fietsbare verbinding naar de plaats en terug via BRouter. Dit kan een omweg zijn. Nieuwe verbindingen vereisen internet; er wordt geen rechte lijn verzonnen bij een routeringsfout. Pauzes zijn tijdens het fietsen niet bewerkbaar.
 
 Onder de lijst staan gekozen pauzeplaatsen, de pauzetijd en de geschatte totale tijd inclusief pauzes. Daar kun je een pauzeplaats ook verwijderen. De omweg telt mee in de routeafstand en GPX. Bewaren slaat de plaats, verbindingen en pauzetijd op; ook automatisch herstel en bibliotheekbackups behouden die. Delen van routes met pauzeplaatsen gebeurt via GPX, omdat de bestaande QR-deellink alleen knooppunten bevat. Openen van een bewaarde pauzeroute vereist geen nieuwe BRouter-aanvraag. De ETA bevat de geplande tijd van nog niet gepasseerde pauzeplaatsen; dit is geen automatische pauzetimer.
+
+### Startpunt van een rondrit verplaatsen
+
+Bij een gesloten rondrit verschijnt bij de tussenliggende knooppunten in de lijst een vlagknop **Hier starten en eindigen**. Klik op de vlag naast het gewenste knooppunt. De app verschuift de start en het einde naar dat bezoek en legt de volledige knooppuntvolgorde vast; de rijrichting blijft behouden. Pauzeplaatsen blijven in de route staan. Met **Ongedaan maken** herstel je de vorige start. Tijdens navigatie is de actie uitgeschakeld. Bij een open route verschijnt deze knop niet.
+
+### Een gedeelde route via QR importeren
+
+Open **Mijn routes → QR-code importeren**. Kies **Camera starten** om een gedeelde Fietsroutes-QR-code te scannen en geef desgevraagd cameratoestemming. Je kunt ook een QR-afbeelding kiezen of de deellink plakken en **Link lezen** kiezen. Controleer de routenaam en bevestig met **Route importeren**. De route wordt aan de bibliotheek toegevoegd; je huidige werkroute blijft behouden. Onbekende knooppunten, een onbruikbare verbinding of een opslagfout blokkeren de import met een melding.
+
+De QR-code bevat één gedeelde route, geen volledige bibliotheekbackup. De routenaam en gekozen punten worden overgenomen; het fietsprofiel valt terug op E-bike (20 km/u), omdat de bestaande deellink geen profiel bevat. Pauzeroutes blijven via GPX overdraagbaar. Camerabeelden en QR-afbeeldingen worden lokaal verwerkt en niet geüpload. Voor de camera is HTTPS of localhost nodig. Sluiten of stoppen beëindigt de camera; zonder cameratoegang kun je een afbeelding of link gebruiken.

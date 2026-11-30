@@ -2,6 +2,7 @@ import type { Network, PlannedRoute } from "./network";
 import { routePointRoles, type PointRole } from "./pointRoles";
 
 export interface ItineraryPoint {
+  routeIndex?: number;
   id: string;
   role: PointRole;
   stopIndex: number | null;
@@ -25,6 +26,7 @@ export function routeItinerary(network: Network, route: PlannedRoute): Itinerary
   });
   return visible.map((point, index) => ({
     id: point.id,
+    routeIndex: point.routeIndex,
     role: point.role,
     stopIndex: point.stopIndex,
     metersFromStart: cumulative[point.routeIndex],

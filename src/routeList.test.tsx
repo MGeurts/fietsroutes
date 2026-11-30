@@ -6,6 +6,37 @@ import { RoutePointList } from "./components/RoutePointList";
 import type { Network } from "./domain/network";
 import type { ItineraryPoint } from "./domain/itinerary";
 let root: Root, element: HTMLDivElement;
+it("biedt een vlagactie voor tussenpunten en stuurt de oorspronkelijke bezoekpositie door", async () => {
+  const network = {
+    nodes: new Map(["1", "2"].map((id) => [id, { id, number: id, position: [5, 51] }])),
+  } as Network;
+  const points: ItineraryPoint[] = [
+    { id: "1", role: "start", stopIndex: 0, metersToNext: 100, routeIndex: 0 },
+    { id: "2", role: "automatic", stopIndex: null, metersToNext: 100, routeIndex: 3 },
+    { id: "1", role: "end", stopIndex: 1, metersToNext: null, routeIndex: 5 },
+  ];
+  const setStart = vi.fn(),
+    remove = vi.fn(),
+    props = {
+      network,
+      points,
+      speed: 20,
+      onFocus: vi.fn(),
+      onRemove: remove,
+      onSetStart: setStart,
+    };
+  await act(async () => root.render(<RoutePointList {...props} riding={false} />));
+  expect(element.querySelectorAll(".set-route-start")).toHaveLength(1);
+  await act(async () => element.querySelector<HTMLButtonElement>(".set-route-start")!.click());
+  expect(setStart).toHaveBeenCalledWith(3);
+  expect(remove).not.toHaveBeenCalled();
+  await act(async () => root.render(<RoutePointList {...props} riding={true} />));
+  expect(element.querySelector<HTMLButtonElement>(".set-route-start")!.disabled).toBe(true);
+  await act(async () =>
+    root.render(<RoutePointList {...props} riding={false} onSetStart={undefined} />),
+  );
+  expect(element.querySelector(".set-route-start")).toBeNull();
+});
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   element = document.createElement("div");

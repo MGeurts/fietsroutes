@@ -53,6 +53,7 @@ import { usePlaces } from "./usePlaces";
 import { normalizeSearch, searchJunctions } from "./domain/places";
 import { pointRoleLabels } from "./domain/pointRoles";
 import { reversedRouteStops } from "./domain/reverseRoute";
+import { roundTripStopsFrom } from "./domain/roundTripStart";
 import { routeItinerary } from "./domain/itinerary";
 import { nearbyRouteTourism } from "./domain/tourismProximity";
 import { routeViewpoints } from "./domain/routeViewpoints";
@@ -292,6 +293,17 @@ export default function App() {
       }
     },
     [riding, network, pushRoute],
+  );
+  const changeRoundTripStart = useCallback(
+    (index: number) => {
+      if (!route || riding) return;
+      try {
+        edit(roundTripStopsFrom(route, index));
+      } catch (error) {
+        setNotice((error as Error).message);
+      }
+    },
+    [route, riding, edit],
   );
   const focusTourism = useCallback((place: TourismPlace) => {
     setMobilePanel(false);
@@ -686,8 +698,11 @@ export default function App() {
                 </div>
                 <h3>Waar start je?</h3>
                 <p>
-                  Klik op een groen knooppunt op de kaart. Kies daarna je volgende punt; wij
-                  verbinden ze via het netwerk.
+                  Klik op een groen knooppunt op de kaart.
+                  <br />
+                  Kies daarna je volgende punt.
+                  <br />
+                  Wij verbinden ze via het netwerk.
                 </p>
                 <span className="example-nodes">
                   <b>12</b>
@@ -708,6 +723,11 @@ export default function App() {
                   riding={riding}
                   onFocus={focusPoint}
                   onRemove={removeStop}
+                  onSetStart={
+                    route && route.steps.length > 0 && route.junctions[0] === route.junctions.at(-1)
+                      ? changeRoundTripStart
+                      : undefined
+                  }
                 />
               )
             )}
@@ -1049,21 +1069,11 @@ export default function App() {
           </button>
         </nav>
       )}
-      {(notice ||
-        loadingError ||
-        routeResult.error ||
-        libraryError ||
-        draftBackup.error ||
-        recovery.error) && (
+      {(notice || loadingError || routeResult.error || libraryError || draftBackup.error) && (
         <div role="status" className="toast">
           <Info size={20} />
           <span>
-            {notice ||
-              loadingError ||
-              routeResult.error ||
-              libraryError ||
-              draftBackup.error ||
-              recovery.error}
+            {notice || loadingError || routeResult.error || libraryError || draftBackup.error}
           </span>
           {notice && (
             <button aria-label="Melding sluiten" onClick={() => setNotice("")}>
@@ -1131,6 +1141,22 @@ export default function App() {
           onOpen={(r) => replace(r.stops, r.name, r.id, r.speed ?? 20, "", r.pauses ?? [])}
           onDeactivate={() => setActiveId(null)}
           onImport={() => upload.current?.click()}
+          onImportQr={({ stops: importedStops, name: importedName }) => {
+            if (!baseNetwork) throw Error("Wacht tot het netwerk geladen is.");
+            planRoute(baseNetwork, importedStops);
+            const current = readLibrary();
+            const imported: SavedRoute = {
+              id: crypto.randomUUID(),
+              name: importedName,
+              stops: importedStops,
+              speed: 20,
+              favorite: false,
+              updatedAt: new Date().toISOString(),
+            };
+            if (!persist([...current, imported]))
+              throw Error("De route kon niet worden bewaard. Controleer de browseropslag.");
+            setNotice("QR-route toegevoegd aan Mijn routes.");
+          }}
           onClose={() => setModal(null)}
         />
       )}

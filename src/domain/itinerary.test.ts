@@ -26,6 +26,7 @@ it("toont alle genummerde bezoeken met de juiste rol en bewerkbaar stopindex", (
   expect(points.map((p) => p.id)).toEqual(["a", "b", "c", "b", "a"]);
   expect(points.map((p) => p.role)).toEqual(["start", "automatic", "manual", "automatic", "end"]);
   expect(points.map((p) => p.stopIndex)).toEqual([0, null, 1, null, 2]);
+  expect(points.map((p) => p.routeIndex)).toEqual([0, 1, 3, 4, 5]);
 });
 it("telt trajecten via ongenummerde verbindingspunten mee tot het volgende knooppunt", () => {
   const points = routeItinerary(network, route);

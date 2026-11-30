@@ -2,11 +2,12 @@ import { memo } from "react";
 import type { RouteViewpoint } from "../domain/routeViewpoints";
 import type { TourismPlace } from "../domain/tourism";
 import { tourismCategories } from "../domain/tourism";
-import { X } from "lucide-react";
+import { Flag, X } from "lucide-react";
 import type { Network, Position } from "../domain/network";
 import { cyclingTime, type ItineraryPoint } from "../domain/itinerary";
 import { pointRoleLabels } from "../domain/pointRoles";
 interface Props {
+  onSetStart?: (routeIndex: number) => void;
   onPlaceFocus?: (place: TourismPlace) => void;
   viewpoints?: RouteViewpoint[];
   network: Network;
@@ -25,6 +26,7 @@ export const RoutePointList = memo(function RoutePointList({
   riding,
   onFocus,
   onRemove,
+  onSetStart,
 }: Props) {
   return (
     <ol className="stop-list">
@@ -63,6 +65,20 @@ export const RoutePointList = memo(function RoutePointList({
                   · {node.number}
                 </strong>
               </button>
+              {onSetStart &&
+                index > 0 &&
+                index < points.length - 1 &&
+                points[index].routeIndex !== undefined && (
+                  <button
+                    className="set-route-start"
+                    title="Hier starten en eindigen"
+                    aria-label={`Knooppunt ${node.number} als start en einde kiezen`}
+                    disabled={riding}
+                    onClick={() => onSetStart(points[index].routeIndex!)}
+                  >
+                    <Flag size={16} />
+                  </button>
+                )}
               {stopIndex !== null && (
                 <button
                   className="remove-stop"

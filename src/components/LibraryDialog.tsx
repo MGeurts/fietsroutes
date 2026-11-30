@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Bike, Zap, Star, FolderOpen, Check, Trash2, Upload, Download } from "lucide-react";
+import { Bike, Zap, Star, FolderOpen, Check, Trash2, Upload, Download, QrCode } from "lucide-react";
+import { QrRouteImport } from "./QrRouteImport";
+import type { SharedRouteInput } from "../domain/sharing";
 import { Modal } from "./Modal";
 import { downloadFile } from "../domain/gpx";
 import type { SavedRoute } from "../domain/storage";
@@ -10,6 +12,7 @@ interface Props {
   onOpen: (route: SavedRoute) => void;
   onDeactivate: () => void;
   onImport: () => void;
+  onImportQr: (route: SharedRouteInput) => void;
   onClose: () => void;
 }
 export function LibraryDialog({
@@ -19,13 +22,17 @@ export function LibraryDialog({
   onOpen,
   onDeactivate,
   onImport,
+  onImportQr,
   onClose,
 }: Props) {
   const [libraryQuery, setLibraryQuery] = useState("");
+  const [qrImport, setQrImport] = useState(false);
   return (
     <Modal title="Mijn routes" close={onClose}>
       <p className="muted">
-        Je routes worden op dit apparaat bewaard. Gebruik een backup om ze over te zetten.
+        Je routes worden op dit apparaat bewaard.
+        <br />
+        Gebruik een backup om ze over te zetten.
       </p>
       <input
         className="name-input"
@@ -116,6 +123,10 @@ export function LibraryDialog({
           ))}
       </div>
       <div className="modal-actions">
+        <button onClick={() => setQrImport((value) => !value)}>
+          <QrCode size={18} />
+          QR-code importeren
+        </button>
         <button onClick={() => onImport()}>
           <Upload size={18} />
           Backup importeren
@@ -134,6 +145,7 @@ export function LibraryDialog({
           Backup downloaden
         </button>
       </div>
+      {qrImport && <QrRouteImport onImport={onImportQr} onClose={() => setQrImport(false)} />}
     </Modal>
   );
 }

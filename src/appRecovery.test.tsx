@@ -97,6 +97,20 @@ afterEach(async () => {
   await act(async () => root.unmount());
   element.remove();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+it("laat de foutmelding over automatisch herstel na negen seconden verdwijnen zonder de beschadigde kopie te overschrijven", async () => {
+  vi.useFakeTimers();
+  localStorage.setItem("fietsroutes:draft:v1", "beschadigd");
+  await act(async () => root.render(<App />));
+  expect(element.querySelector(".toast")?.textContent).toContain(
+    "De vorige werkroute kon niet worden gelezen",
+  );
+  await act(async () => vi.advanceTimersByTime(8999));
+  expect(element.querySelector(".toast")).not.toBeNull();
+  await act(async () => vi.advanceTimersByTime(1));
+  expect(element.querySelector(".toast")).toBeNull();
+  expect(localStorage.getItem("fietsroutes:draft:v1")).toBe("beschadigd");
 });
 it("behoudt automatische tussenpunten bij omkeren en herstelt de oorspronkelijke keuzes met ongedaan maken", async () => {
   writeDraft({ ...draft, stops: ["1", "3"] });
@@ -111,6 +125,58 @@ it("behoudt automatische tussenpunten bij omkeren en herstelt de oorspronkelijke
     element.querySelector<HTMLButtonElement>('[aria-label="Ongedaan maken"]')!.click(),
   );
   expect(captured.map.route.stops).toEqual(["1", "3"]);
+});
+it("verplaatst start/einde van een rondrit naar een tussenpunt en ondersteunt ongedaan maken", async () => {
+  writeDraft({ ...draft, stops: ["1", "3", "1"] });
+  await act(async () => root.render(<App />));
+  const original = captured.map.route.meters;
+  await act(async () =>
+    element
+      .querySelector<HTMLButtonElement>('[aria-label="Knooppunt 2 als start en einde kiezen"]')!
+      .click(),
+  );
+  expect(captured.map.route.stops).toEqual(["2", "3", "2", "1", "2"]);
+  expect(captured.map.route.meters).toBeCloseTo(original);
+  await act(async () =>
+    element.querySelector<HTMLButtonElement>('[aria-label="Ongedaan maken"]')!.click(),
+  );
+  expect(captured.map.route.stops).toEqual(["1", "3", "1"]);
+});
+it("importeert een QR-deellink in Mijn routes zonder de werkroute te vervangen", async () => {
+  writeDraft(draft);
+  await act(async () => root.render(<App />));
+  await act(async () =>
+    element.querySelector<HTMLButtonElement>('[aria-label="Mijn routes"]')!.click(),
+  );
+  const click = async (label: string) =>
+    act(async () =>
+      [...element.querySelectorAll("button")]
+        .find((button) => button.textContent?.trim() === label)!
+        .click(),
+    );
+  await click("QR-code importeren");
+  async function link(stops: string) {
+    await act(async () => {
+      const input = element.querySelector<HTMLInputElement>("#qr-link")!;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        `https://fietsroutes.kreaweb.be/#route=${stops}&name=QR-route`,
+      );
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await click("Link lezen");
+    await click("Route importeren");
+  }
+  await link("1,404");
+  expect(readLibrary()).toEqual([]);
+  expect(element.querySelector("[role=alert]")?.textContent).toContain(
+    "knooppunt is niet meer beschikbaar",
+  );
+  await link("3,1");
+  expect(readLibrary()[0].stops).toEqual(["3", "1"]);
+  expect(readLibrary()[0].name).toBe("QR-route");
+  expect(captured.map.route.stops).toEqual(draft.stops);
+  expect(element.querySelector(".qr-route-import")).toBeNull();
 });
 it("bekijkt en bevestigt een pauzeverbinding, bewaart die en heropent ze zonder netwerkverzoek", async () => {
   writeDraft(draft);
