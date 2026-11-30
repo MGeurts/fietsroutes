@@ -7,7 +7,9 @@ import { combineRegionalNetworks } from "./regionalNetwork";
 it("kiest bij Maastricht het terugrichtingspunt van 11 en vermijdt de omweg via 401", () => {
   const read = (name: string): Dataset =>
     JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
-  const n = createNetwork(combineRegionalNetworks(read("network"), read("network-nl-limburg")));
+  const n = createNetwork(
+    combineRegionalNetworks(read("netwerk-be-vlaanderen"), read("netwerk-nl-limburg")),
+  );
   const original = planRoute(n, ["nl:41967957", "nl:2546673429"]);
   const reversed = planRoute(n, reversedRouteStops(original, n));
   expect(reversed.stops).toEqual(["nl:3808907965", "nl:41967957"]);

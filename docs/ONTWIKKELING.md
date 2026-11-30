@@ -48,7 +48,7 @@ npm test
 npm run build
 ```
 
-`npm run build` start na een geslaagde Vite-build automatisch `postbuild`, dat de Antagonist-ZIP bijwerkt. `npm run data:vlaanderen` voert de netwerkimport, tests en die build achtereenvolgens uit; bij een fout stopt de keten. De ZIP-verpakking gebruikt fflate als ontwikkelafhankelijkheid en vereist geen Node.js op de hosting.
+`npm run build` start na een geslaagde Vite-build automatisch `postbuild`, dat de Antagonist-ZIP bijwerkt. `npm run data:netwerk-be-vlaanderen` voert de netwerkimport, tests en die build achtereenvolgens uit; bij een fout stopt de keten. De ZIP-verpakking gebruikt fflate als ontwikkelafhankelijkheid en vereist geen Node.js op de hosting.
 
 Flock serveert `https://fietsroutes.test`, met `root=dist` in `.flockrc`. De gekopieerde `public/index.php` ondersteunt Flocks PHP-ingang op `/`; statische hosting kan rechtstreeks `index.html` gebruiken. De afzonderlijke `index.php` in de projectmap is een oudere alternatieve doorgeeflaag naar `dist/`; upload de projectmap niet naar Antagonist.
 
@@ -61,12 +61,12 @@ De eigen serviceworker in `src/sw.js` wordt via `injectManifest` gebouwd. Naviga
 De officiële WFS is `https://geodata.toerismevlaanderen.be/geoserver/wfs`. De importer gebruikt `routes:knoop_fiets` en `routes:traject_fiets`, WFS 2.0.0, gepagineerde GeoJSON en EPSG:4326. Oudere metadata vermelden nog de namespace `tvl`; die wordt niet gebruikt.
 
 ```powershell
-npm run data:refresh
+npm run data:netwerk-be-vlaanderen:refresh
 npm test
 npm run build
 ```
 
-Het resultaat staat in `public/data/network.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 28 november 2026 bevat 5.154 punten, waarvan 5.003 genummerd, en 7.666 bruikbare trajecten, waarvan 81 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten.
+Het resultaat staat in `public/data/netwerk-be-vlaanderen.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 30 november 2026 bevat 5.154 punten, waarvan 5.003 genummerd, en 7.666 bruikbare trajecten, waarvan 81 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten.
 
 De topologie volgt `geoid`, `begin_geoid` en `end_geoid`. Gedeelde bronidentiteiten worden alleen samengevoegd bij consistente nummers en posities. Identieke nummers of nabije coördinaten zijn op zichzelf nooit een aansluiting. Trajectgeometrie wordt georiënteerd en tegen de uiteinden gecontroleerd; ontbrekende geometrie wordt niet door rechte lijnen vervangen.
 
@@ -188,11 +188,11 @@ De bewaarstatus vergelijkt naam, gekozen punten en fietsprofiel met de actieve b
 
 ## Toerismegegevens
 
-`npm run data:tourism` haalt een nieuwe OpenStreetMap-snapshot op via Overpass en schrijft `public/data/tourism.json`. Dit is een expliciete onderhoudsactie, geen zoekdienst voor iedere kaartbeweging. De import gebruikt de omvang van het Vlaamse netwerk met 0,02 graad marge. Overlappende OSM-objecten worden gededupliceerd. Node-, way- en relation-objecten worden genormaliseerd; gebouwen gebruiken hun bounding-boxcentrum. Mislukte/onvolledige antwoorden vervangen geen bestaande snapshot. Bron: OpenStreetMap-bijdragers, ODbL. De eerste snapshot bevat 33.864 plaatsen.
+`npm run data:toerisme-be-vlaanderen` haalt een nieuwe OpenStreetMap-snapshot op via Overpass en schrijft `public/data/toerisme-be-vlaanderen.json`. Dit is een expliciete onderhoudsactie, geen zoekdienst voor iedere kaartbeweging. De import gebruikt de omvang van het Vlaamse netwerk met 0,02 graad marge. Overlappende OSM-objecten worden gededupliceerd. Node-, way- en relation-objecten worden genormaliseerd; gebouwen gebruiken hun bounding-boxcentrum. Mislukte/onvolledige antwoorden vervangen geen bestaande snapshot. Bron: OpenStreetMap-bijdragers, ODbL. De eerste snapshot bevat 33.864 plaatsen.
 
 `MapView` laadt de snapshot alleen bij de toerismelaag en hergebruikt die tijdens de sessie. `tourismLayer` gebruikt een ruimtelijke index, toont vanaf zoom 14 alleen zichtbare plaatsen, met spreiding over schermcellen en maximaal 250 iconen. Knooppunten liggen in een hogere Leaflet-pane. Popups gebruiken tekstnodes en uitsluitend HTTP(S)-websites. Wisselen van laag annuleert laden en verwijdert markers en listeners. De PWA-precache en build-ZIP bevatten de snapshot. De browser deelt geen kaartgebied of GPS-positie met Overpass; alleen de onderhoudsopdracht raadpleegt die dienst. De schakelaar wordt als tourismEnabled in werkrouteherstel bewaard. Oud herstel met kaartlaag-ID tourism wordt geopend als network met toerisme ingeschakeld.
 
-Na verversen: `npm test` en `npm run build`. Publiceer tourism.json samen met de appbestanden. Dit verhoogt de download- en offlineopslagomvang met ongeveer 5,5 MB.
+Na verversen: `npm test` en `npm run build`. Publiceer toerisme-be-vlaanderen.json samen met de appbestanden. Dit verhoogt de download- en offlineopslagomvang met ongeveer 5,5 MB.
 
 `routeViewpoints` projecteert OSM-bezienswaardigheden (uitkijkpunten, attracties en musea) en openbare toiletten en drinkwaterpunten op de trajectsegmenten en selecteert maximaal 50 meter afstand. Een ruimtelijke index beperkt de kandidaten per segment; afstanden langs de geometrie worden geschaald naar de gebruikte trajectlengte. Iedere OSM-plaats verschijnt eenmaal bij de dichtstbijzijnde passage, bij gelijke afstand de eerste. De routelijst voegt ze tussen de genummerde bezoeken in zonder de knooppuntvolgorde, navigatie, GPX of routeafstand te veranderen. Dezelfde geladen toerismesnapshot wordt via MapView aan App doorgegeven; berekening gebeurt uitsluitend met Toerisme ingeschakeld en wordt gememoiseerd voor GPS-updates.
 
@@ -210,7 +210,7 @@ De importer gebruikt tourism-import-core.mjs voor acht gebieden, atomair schrijv
 
 ## Nederlands Limburg en omkeren (v1.4.0)
 
-De app laadt network.json en network-nl-limburg.json. regionalNetwork.ts koppelt gelijk genummerde punten binnen 15 meter als drie meetpunten op een gedeelde aanrijgeometrie overeenkomen. Bij een bestaande koppeling worden nabijgelegen richtingspunten uit dezelfde OSM-trajectrelatie binnen 40 meter eveneens aangesloten. De oorspronkelijke rijrichtingen blijven behouden.
+De app laadt netwerk-be-vlaanderen.json en netwerk-nl-limburg.json. regionalNetwork.ts koppelt gelijk genummerde punten binnen 15 meter als drie meetpunten op een gedeelde aanrijgeometrie overeenkomen. Bij een bestaande koppeling worden nabijgelegen richtingspunten uit dezelfde OSM-trajectrelatie binnen 40 meter eveneens aangesloten. De oorspronkelijke rijrichtingen blijven behouden.
 
 reverseRoute.ts behoudt de bezochte knooppunten als ankers en kiest via dynamisch programmeren de kortste toegestane verbinding over bijbehorende richtingspunten. Nabije gelijk genummerde punten binnen 40 meter en korte bestaande verbindingen tussen hetzelfde knooppuntnummer worden als alternatieven behandeld. Opeenvolgende bronvermeldingen van hetzelfde knooppunt worden samengenomen; een gesloten route blijft gesloten. Ongedaan maken herstelt de oorspronkelijke keuze.
 
@@ -251,3 +251,17 @@ Dit is een expliciete lokale correctie, geen algemene regel voor gelijk genummer
 `roundTripStart.ts` roteert de volledige bezoekvolgorde van een gesloten route. ItineraryPoint.routeIndex verwijst naar de oorspronkelijke bezoekpositie, zodat verborgen ongenummerde punten en herhaalde bezoeken geen verkeerde start opleveren. RoutePointList biedt een vlagactie voor tussenpunten; App past de wijziging toe via de bestaande routegeschiedenis. Rijrichting en pauzepunten blijven behouden. Open routes, ongeldige indices en routes boven de puntlimiet worden geweigerd.
 
 Een herstelprobleem wordt éénmaal als tijdelijke notice aangeboden. recovery.error blijft de bescherming tegen overschrijven van een beschadigde herstelkopie aansturen, maar is geen blijvende toastbron. Een regressietest controleert verdwijnen na negen seconden en behoud van de beschadigde opslag.
+
+## Regionale toerismesnapshots
+
+scripts/tourism-regions.mjs koppelt een expliciete regiocode aan het netwerkbestand, toerismedoel en cachemap. De Vlaamse standaard blijft be-vlaanderen; nl-limburg krijgt een eigen cachemap tourism-import-nl-limburg met een afzonderlijke lock en hervatstatus. import-tourism.mjs gebruikt dezelfde normalisatie en kwaliteitscontroles voor beide regio’s.
+
+combineTourismSnapshots valideert iedere snapshot en voegt samen op de volledige OSM-identiteit (node/way/relation plus ID). De nieuwste snapshot wint; bij gelijke tijd behoudt de eerste bron voorrang. Invoer wordt niet gemuteerd. De samengestelde fetchedAt is de oudste bronstatus om gemengde gegevens niet als volledig vers voor te stellen. Bouwmetadata bevat bovendien aantallen en datums per bron. MapView laadt beide bestanden onafhankelijk, combineert de beschikbare bronnen vóór indexering en cachet iedere geslaagde bron afzonderlijk. Bij een ontbrekend of ongeldig bestand blijft de andere regio bruikbaar, met een waarschuwing. Opnieuw probeert alleen de nog ontbrekende bron. De ZIP-verpakking vereist beide snapshots.
+
+## Gedeeltelijke toerisme-uitval en gesplitste dialoogcode
+
+regionalTourism.ts gebruikt allSettled met afzonderlijke abortcontrollers en een timeout van 15 seconden per ontbrekende bron. HTTP-fouten, ongeldige snapshots en ongeldige brondatums tellen als regionale uitval. Alleen geldige bronnen worden afzonderlijk gecachet; opnieuw laden vraagt uitsluitend de ontbrekende bronnen op. Volledige uitval levert geen lege succesdataset op. Annuleren blokkeert late cache- en UI-updates. MapView houdt de regionale waarschuwing apart van de status van toerismemarkers, zodat zoomen of kaartverschuiven de waarschuwing niet wist.
+
+Bibliotheek, rondritkiezer, informatie, kaartlagen, toerisme-instellingen en pauzedialoog worden met React.lazy geladen. Een Suspense-laadvenster behoudt de kaart; DialogLoadBoundary vangt mislukte chunkdownloads op zodat de werkroute zichtbaar blijft. De korte bevestiging voor niet bewaarde wijzigingen blijft direct beschikbaar. De productiebuild zet Leaflet apart in map-vendor voor onafhankelijke caching; leaflet-rotate blijft na leafletRuntime in de appcode zodat de globale Leaflet-initialisatie vóór de plug-in wordt uitgevoerd. De serviceworker blijft alle chunks precachen voor offline gebruik: splitsen vermindert de direct uit te voeren appcode, niet de volledige offline-download.
+
+De afzonderlijke injectManifest-build gebruikt een Vite-buildplugin die de door vite-plugin-pwa 2 ingestelde inlineDynamicImports-optie omzet naar codeSplitting: false. Dit houdt de serviceworker in één bestand met de ondersteunde Rolldown-optie. De aanpassing geldt uitsluitend voor de serviceworker; de appdialogen en kaartbibliotheek blijven gesplitst. Controleer deze compatibiliteitsaanpassing opnieuw na een upgrade van de PWA-plugin.

@@ -242,18 +242,19 @@ it("laadt toerisme alleen voor de gekozen laag, toont vanaf zoom 14 en ruimt mar
   await act(async () => root.render(<MapView {...props} />));
   expect(fetcher).not.toHaveBeenCalled();
   await act(async () => root.render(<MapView {...props} tourismEnabled={true} />));
-  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher).toHaveBeenCalledTimes(2);
   expect(state.markers).toHaveLength(0);
   expect(element.querySelector(".tourism-status")).toBeNull();
   await act(async () => state.map.setZoom(14));
   const marker = state.markers.find((m) => m.options.pane === "tourism");
+  expect(state.markers.filter((m) => m.options.pane === "tourism")).toHaveLength(1);
   expect(marker.options.title).toBe("B&B Test · B&B");
   expect(marker.bindPopup).toHaveBeenCalled();
   await act(async () => root.render(<MapView {...props} />));
   expect(marker.remove).toHaveBeenCalled();
   expect(element.querySelector(".tourism-status")).toBeNull();
   await act(async () => root.render(<MapView {...props} tourismEnabled={true} />));
-  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
 it("biedt opnieuw laden na een ontbrekende toerismesnapshot", async () => {
@@ -262,7 +263,7 @@ it("biedt opnieuw laden na een ontbrekende toerismesnapshot", async () => {
     .mockResolvedValueOnce({ ok: false })
     .mockResolvedValue({
       ok: true,
-      json: async () => ({ version: 1, fetchedAt: "2026-11-24", places: [] }),
+      json: async () => ({ version: 1, fetchedAt: "2026-11-24", places: [tourismPlace] }),
     });
   vi.stubGlobal("fetch", fetcher);
   const props = {
@@ -280,12 +281,15 @@ it("biedt opnieuw laden na een ontbrekende toerismesnapshot", async () => {
     tourismEnabled: true,
   };
   await act(async () => root.render(<MapView {...props} />));
-  expect(element.textContent).toContain("konden niet worden geladen");
+  expect(element.textContent).toContain("Toerisme voor Vlaanderen is niet beschikbaar");
+  await act(async () => state.map.setZoom(14));
+  expect(state.markers.some((marker) => marker.options.pane === "tourism")).toBe(true);
+  expect(element.textContent).toContain("Toerisme voor Vlaanderen is niet beschikbaar");
   await act(async () =>
     element.querySelector<HTMLButtonElement>(".tourism-status button")!.click(),
   );
-  expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(element.textContent).not.toContain("konden niet worden geladen");
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(element.textContent).not.toContain("is niet beschikbaar");
 });
 it("hergebruikt zichtbare knooppunten, netwerkgeometrie en locatiestip tijdens verschuiven en GPS-updates", async () => {
   const data: Dataset = {

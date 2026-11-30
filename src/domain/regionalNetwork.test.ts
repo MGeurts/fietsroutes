@@ -7,7 +7,7 @@ it("keeps the distinct Maastricht 04–02 directions and connects Limburg to Vla
   const read = (name: string): Dataset =>
     JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
   const network = createNetwork(
-    combineRegionalNetworks(read("network"), read("network-nl-limburg")),
+    combineRegionalNetworks(read("netwerk-be-vlaanderen"), read("netwerk-nl-limburg")),
   );
   const outbound = planRoute(network, ["nl:477373940", "nl:5480718970"]);
   const inbound = planRoute(network, ["nl:2145048813", "nl:477373940"]);
@@ -26,7 +26,7 @@ it("koppelt beide richtingspunten van Maastricht 11 aan het gedeelde Vlaamse kno
   const read = (name: string): Dataset =>
     JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
   const network = createNetwork(
-    combineRegionalNetworks(read("network"), read("network-nl-limburg")),
+    combineRegionalNetworks(read("netwerk-be-vlaanderen"), read("netwerk-nl-limburg")),
   );
   const route = planRoute(network, ["5433479", "nl:41967957"]);
   expect(route.meters).toBeLessThan(4500);

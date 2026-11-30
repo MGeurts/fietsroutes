@@ -47,7 +47,7 @@ it("normaliseert ontbrekende beschrijvende bronlabels zonder bronobjecten te wij
   expect(parsed.junctions[0].owner).toBe("");
   expect(input.junctions[0].network).toBeNull();
 });
-for (const name of ["network", "network-nl-limburg"])
+for (const name of ["netwerk-be-vlaanderen", "netwerk-nl-limburg"])
   it(`valideert de meegeleverde snapshot ${name}`, () => {
     expect(() =>
       parseDataset(JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"))),

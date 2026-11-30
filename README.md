@@ -24,18 +24,6 @@ Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Li
 
 ## Documentatie
 
-- [Releasebeschrijving v1.4.3](docs/RELEASE-v1.4.3.md).
-- [Releasebeschrijving v1.4.2](docs/RELEASE-v1.4.2.md).
-- [Releasebeschrijving v1.4.1](docs/RELEASE-v1.4.1.md).
-- [Releasebeschrijving v1.4.0](docs/RELEASE-v1.4.0.md).
-- [Releasebeschrijving v1.3.1](docs/RELEASE-v1.3.1.md).
-- [Releasebeschrijving v1.3.0](docs/RELEASE-v1.3.0.md).
-- [Releasebeschrijving v1.2.0](docs/RELEASE-v1.2.0.md).
-- [Releasebeschrijving v1.1.0](docs/RELEASE-v1.1.0.md).
-- [Releasebeschrijving v1.0.2](docs/RELEASE-v1.0.2.md).
-- [Releasebeschrijving v1.0.1](docs/RELEASE-v1.0.1.md).
-- [Releasebeschrijving v1.0.0](docs/RELEASE-v1.0.0.md).
-
 - [Gebruikershandleiding](docs/GEBRUIK.md): plannen, kaartbediening, rondritten, bibliotheek, GPX en fietsmodus.
 - [Ontwikkelaarsdocumentatie](docs/ONTWIKKELING.md): architectuur, netwerkimport, controles, hosting, privacy en beperkingen.
 - [Publiceren op Antagonist Slim](docs/ANTAGONIST.md): productie zonder Node.js, upload, HTTPS en updates.
@@ -97,7 +85,7 @@ Met Flock is geen afzonderlijk serverproces nodig om de gebouwde app te openen. 
 
 ## Gegevens en beperkingen
 
-De Vlaamse snapshot van 28 november 2026 bevat **5.154 netwerkpunten**, waarvan **5.003 genummerd**, en **7.666 bruikbare trajecten**, waarvan **81 éénrichtingstrajecten**. Nederlands Limburg bevat **964 knooppunten** en **1.574 trajecten** op basis van OpenStreetMap. Het aantal knooppunten en trajecten staat in de informatiemodal. De bron is [Toerisme Vlaanderen en de provinciale toeristische organisaties](https://metadata.vlaanderen.be/srv/api/records/c91e9b9d-6465-4dec-beeb-16fdc6d759a0).
+De Vlaamse snapshot van 30 november 2026 bevat **5.154 netwerkpunten**, waarvan **5.003 genummerd**, en **7.666 bruikbare trajecten**, waarvan **81 éénrichtingstrajecten**. Nederlands Limburg bevat **964 knooppunten** en **1.574 trajecten** op basis van OpenStreetMap. Het aantal knooppunten en trajecten staat in de informatiemodal. De bron is [Toerisme Vlaanderen en de provinciale toeristische organisaties](https://metadata.vlaanderen.be/srv/api/records/c91e9b9d-6465-4dec-beeb-16fdc6d759a0).
 
 Eénrichtingstrajecten zijn opgenomen in de toegestane richting. De importer sluit onduidelijke of ongeldige aansluitingen, geometriefouten en onbekende of tegenstrijdige richtingscodes uit. Daardoor is nog niet elke officiële verbinding routeerbaar. De [ontwikkelaarsdocumentatie](docs/ONTWIKKELING.md#netwerkgegevens) beschrijft de controles en tellingen.
 
@@ -119,10 +107,10 @@ npm run check:host
 
 ```powershell
 # Officiële netwerkgegevens opnieuw ophalen; daarna controleren en bouwen
-npm run data:vlaanderen
+npm run data:netwerk-be-vlaanderen
 
 # Nederlands Limburg ophalen via Overpass; daarna testen en bouwen
-npm run data:limburg
+npm run data:netwerk-nl-limburg
 
 # Logo-export voor Windows, Linux en vectorgebruik
 node scripts/export-logo.mjs
@@ -130,12 +118,12 @@ node scripts/export-logo.mjs
 
 De logo-export schrijft `public/logo.ico` (16–256 px), `public/logo.png` (512 × 512) en `public/logo.svg`. Het bestaande `public/icon.svg` blijft het favicon/PWA-icoon.
 
-`npm run data:refresh` vervangt alleen de lokale dataset. `npm run data:vlaanderen` voert achtereenvolgens de refresh, tests en build inclusief ZIP uit. `package.json` gebruikt `^`-versiebereiken voor compatibele updates. `npm update` werkt afhankelijkheden binnen die bereiken bij en vernieuwt het lockbestand; `npm ci` installeert juist de vastgelegde versies uit het lockbestand. Updates worden dus niet tijdens het draaien van de app gedownload. `npm update` werkt alleen afhankelijkheden bij; voer daarna tests en een build uit. Geen van deze opdrachten uploadt automatisch naar Antagonist.
+`npm run data:netwerk-be-vlaanderen:refresh` vervangt alleen de lokale dataset. `npm run data:netwerk-be-vlaanderen` voert achtereenvolgens de refresh, tests en build inclusief ZIP uit. `package.json` gebruikt `^`-versiebereiken voor compatibele updates. `npm update` werkt afhankelijkheden binnen die bereiken bij en vernieuwt het lockbestand; `npm ci` installeert juist de vastgelegde versies uit het lockbestand. Updates worden dus niet tijdens het draaien van de app gedownload. `npm update` werkt alleen afhankelijkheden bij; voer daarna tests en een build uit. Geen van deze opdrachten uploadt automatisch naar Antagonist.
 
 ## Bronvermelding
 
 - Netwerkgegevens: Toerisme Vlaanderen en de provinciale toeristische organisaties, <a href="https://data.vlaanderen.be/doc/licentie/modellicentie-gratis-hergebruik/v1.0" target="_blank" rel="noopener noreferrer">modellicentie voor gratis hergebruik</a>.
-- Nederlands Limburg: [OpenStreetMap-bijdragers (ODbL 1.0)](https://www.openstreetmap.org/copyright). `npm run data:limburg` haalt onderstaande Overpass-query automatisch op, importeert de gegevens, voert tests uit en bouwt de app inclusief ZIP. Alleen importeren kan met `npm run data:limburg:refresh`. Een bestaande JSON-export verwerken kan met `npm run data:limburg:refresh -- bestand.json`; de laatst opgehaalde export hergebruiken kan met `npm run data:limburg:refresh -- --cached`. Voer na een afzonderlijke import zelf tests en build uit. De import gebruikt uitsluitend doorlopende knooppuntrelaties en controleert de rijrichting per traject. De app koppelt de snapshot alleen aan Vlaamse knooppunten waarvoor ook de geometrie overeenkomt.
+- Nederlands Limburg: [OpenStreetMap-bijdragers (ODbL 1.0)](https://www.openstreetmap.org/copyright). `npm run data:netwerk-nl-limburg` haalt onderstaande Overpass-query automatisch op, importeert de gegevens, voert tests uit en bouwt de app inclusief ZIP. Alleen importeren kan met `npm run data:netwerk-nl-limburg:refresh`. Een bestaande JSON-export verwerken kan met `npm run data:netwerk-nl-limburg:refresh -- bestand.json`; de laatst opgehaalde export hergebruiken kan met `npm run data:netwerk-nl-limburg:refresh -- --cached`. Voer na een afzonderlijke import zelf tests en build uit. De import gebruikt uitsluitend doorlopende knooppuntrelaties en controleert de rijrichting per traject. De app koppelt de snapshot alleen aan Vlaamse knooppunten waarvoor ook de geometrie overeenkomt.
 
 ```overpass
 [out:json][timeout:120];
@@ -155,3 +143,23 @@ out body;
 Klik op **Toerisme**, het informatie-icoon onderaan het Toerisme-bedieningsblok onder de centreerknop. De groene knop betekent dat toeristische informatie aan staat. Nogmaals klikken schakelt ze uit. Dit werkt met iedere achtergrondkaart. Het fietsnetwerk blijft zichtbaar. Vanaf zoomniveau 14 verschijnen aanklikbare iconen voor overnachtingen (B&B/gastenverblijven, hotels, hostels en campings), horeca, musea, attracties, uitkijkpunten, drinkwater, toiletten en fietsherstelpunten. Een popup toont naam, type en beschikbare adres-, telefoon- en websitegegevens zonder afzonderlijke OpenStreetMap-link; de kaart behoudt de bronvermelding. Plaatsen zijn informatiepunten; aanklikken voegt geen routepunt toe.
 
 De laag gebruikt een meegeleverde OpenStreetMap-momentopname van het rechthoekige netwerkgebied met een kleine marge, inclusief plaatsen over de gewest- en landsgrenzen binnen dat gebied. Gegevens kunnen ontbreken of verouderd zijn; openingsuren worden niet weergegeven. De aantallen en downloaddatums staan onder Netwerkgegevens in Over deze app. In drukke gebieden worden iconen uitgedund; zoom verder in voor meer plaatsen. Na volledige installatie zijn de gegevens offline beschikbaar; achtergrondkaarten en externe websites vereisen internet.
+
+## Toerisme per regio
+
+Er zijn twee afzonderlijke snapshots: `public/data/toerisme-be-vlaanderen.json` en `public/data/toerisme-nl-limburg.json`. De app laadt ze samen en toont elk OSM-object (type en ID) één keer. Bij overlap wint de versie met de nieuwste snapshotdatum; bij gelijke datum heeft Vlaanderen voorrang. De infodialoog toont het unieke totaal en de afzonderlijke brondatums en aantallen. Verschillende OSM-objecten voor dezelfde echte plaats blijven afzonderlijk: dit wordt niet op naam samengevoegd.
+
+`npm run data:toerisme-be-vlaanderen` vernieuwt alleen Vlaanderen. `npm run data:toerisme-nl-limburg` vernieuwt alleen Nederlands Limburg. Voeg `-- --fresh` toe om de betreffende download opnieuw te beginnen. Iedere import heeft een eigen cache en procesvergrendeling; hervatten en bescherming tegen een daling van meer dan 30% gelden per regio. Daarna voer je `npm run check` uit om te testen en beide snapshots in de build en ZIP op te nemen.
+
+De importgebieden zijn de rechthoeken rond de overeenkomstige netwerksnapshots met 0,02 graad marge. Ze kunnen overlappen en over grenzen lopen. Toerismegegevens worden lokaal meegeleverd en offline gecachet; de browser doet geen Overpass-aanvragen.
+
+## Beide regio’s bijwerken
+
+```powershell
+# Beide netwerken ophalen, daarna één keer controleren en bouwen
+npm run data:netwerk
+
+# Beide toerismesnapshots ophalen, daarna één keer controleren en bouwen
+npm run data:toerisme
+```
+
+De imports worden na elkaar uitgevoerd: eerst Vlaanderen, daarna Nederlands Limburg. Na twee geslaagde imports voert `npm run check` alle codecontroles, tests en de build inclusief ZIP uit. Bij een fout stopt de keten. Iedere regio wordt afzonderlijk atomair vervangen; een geslaagde eerste import wordt niet teruggedraaid wanneer de tweede mislukt. De afzonderlijke regiocommando’s blijven beschikbaar.

@@ -1,4 +1,4 @@
-import { LibraryDialog } from "./components/LibraryDialog";
+import { DialogLoadBoundary } from "./components/DialogLoadBoundary";
 import { UnsavedChangesDialog } from "./components/UnsavedChangesDialog";
 import { usePauseProposal } from "./usePauseProposal";
 import { Modal } from "./components/Modal";
@@ -62,10 +62,33 @@ import { tourismCategories } from "./domain/tourism";
 import type { TourismPlace, TourismSnapshot } from "./domain/tourism";
 import { RoutePointList } from "./components/RoutePointList";
 import { RidePanels } from "./components/RidePanels";
-import { RoundTripChooser } from "./components/RoundTripChooser";
 import { UpdateNotice } from "./components/UpdateNotice";
 import { readRecovery, type RouteDraft } from "./domain/draft";
 import { useRouteDraft } from "./useRouteDraft";
+
+const LibraryDialog = lazy(() =>
+  import("./components/LibraryDialog").then((module) => ({ default: module.LibraryDialog })),
+);
+
+const RoundTripChooser = lazy(() =>
+  import("./components/RoundTripChooser").then((module) => ({ default: module.RoundTripChooser })),
+);
+
+const InfoDialog = lazy(() =>
+  import("./components/InfoDialog").then((module) => ({ default: module.InfoDialog })),
+);
+
+const LayersDialog = lazy(() =>
+  import("./components/LayersDialog").then((module) => ({ default: module.LayersDialog })),
+);
+
+const TourismDialog = lazy(() =>
+  import("./components/TourismDialog").then((module) => ({ default: module.TourismDialog })),
+);
+
+const PauseDialog = lazy(() =>
+  import("./components/PauseDialog").then((module) => ({ default: module.PauseDialog })),
+);
 
 const ShareRoute = lazy(() =>
   import("./components/ShareRoute").then((module) => ({ default: module.ShareRoute })),
@@ -1089,356 +1112,178 @@ export default function App() {
         hidden
         onChange={(e) => void importFile(e.target.files?.[0])}
       />
-      {modal === "layers" && (
-        <Modal title="Kaartlagen" close={() => setModal(null)}>
-          <p className="muted">Kies je favoriete achtergrondkaart.</p>
-          <div className="layer-options">
-            {[
-              {
-                id: "osm",
-                title: "Standard (OSM)",
-                badge: "Basiskaart",
-                description: "Klassieke kaartweergave van OpenStreetMap.",
-              },
-              {
-                id: "network",
-                title: "OSM + Fietsnetwerk",
-                badge: "Standaard",
-                description: "OpenStreetMap met de officiële fietsknooppuntverbindingen.",
-              },
-              {
-                id: "cycle",
-                title: "CyclOSM",
-                badge: "Fietskaart",
-                description: "Fietsgerichte kaart met fietsinfrastructuur en reliëf.",
-              },
-            ].map((layer) => (
-              <button
-                key={layer.id}
-                className={`layer-option ${layer.id}`}
-                aria-pressed={tileLayer === layer.id}
-                onClick={() => {
-                  setTileLayer(layer.id);
-                  setModal(null);
-                }}
-              >
-                <span className="layer-option-title">
-                  <strong>{layer.title}</strong>
-                  <small>{layer.badge}</small>
-                  {tileLayer === layer.id && <Check size={20} />}
-                </span>
-                <span className="layer-option-description">{layer.description}</span>
-              </button>
-            ))}
-          </div>
-        </Modal>
-      )}
-      {modal === "library" && (
-        <LibraryDialog
-          library={library}
-          activeId={activeId}
-          onPersist={persist}
-          onOpen={(r) => replace(r.stops, r.name, r.id, r.speed ?? 20, "", r.pauses ?? [])}
-          onDeactivate={() => setActiveId(null)}
-          onImport={() => upload.current?.click()}
-          onImportQr={({ stops: importedStops, name: importedName }) => {
-            if (!baseNetwork) throw Error("Wacht tot het netwerk geladen is.");
-            planRoute(baseNetwork, importedStops);
-            const current = readLibrary();
-            const imported: SavedRoute = {
-              id: crypto.randomUUID(),
-              name: importedName,
-              stops: importedStops,
-              speed: 20,
-              favorite: false,
-              updatedAt: new Date().toISOString(),
-            };
-            if (!persist([...current, imported]))
-              throw Error("De route kon niet worden bewaard. Controleer de browseropslag.");
-            setNotice("QR-route toegevoegd aan Mijn routes.");
-          }}
-          onClose={() => setModal(null)}
-        />
-      )}
-      {modal === "share" && valid && (
-        <Modal title="Deel je route" close={() => setModal(null)}>
-          <Suspense fallback={<p role="status">QR-code laden…</p>}>
-            {pauses.some((p) => stops.includes(p.id)) ? (
-              <>
-                <p>Deel deze route als GPX om de pauzeplaatsen en hun verbindingen mee te nemen.</p>
-                <button
-                  onClick={() =>
-                    downloadFile(
-                      exportGpx(
-                        route!,
-                        name,
-                        network!,
-                        pauses.filter((p) => stops.includes(p.id)),
-                      ),
-                      gpxFilename(name),
-                      "application/gpx+xml",
-                    )
-                  }
-                >
-                  <Download size={18} />
-                  GPX met pauzeplaatsen
-                </button>
-              </>
-            ) : (
-              <ShareRoute stops={stops} name={name} />
-            )}
-          </Suspense>
-        </Modal>
-      )}
-      {modal === "round" && network && (
-        <Modal title="Kies jouw rondrit" close={() => setModal(null)}>
-          <RoundTripChooser
-            network={network}
-            start={stops[0]}
-            targetKm={targetKm}
-            onDistance={setTargetKm}
-            speed={speed}
-            onChoose={(result, direction) =>
-              replace(
-                result.stops,
-                roundTripName(network.nodes.get(result.stops[0])!.number, result.meters, direction),
-              )
-            }
-          />
-        </Modal>
-      )}
-      {modal === "tourism" && (
-        <Modal title="Toerisme" close={() => setModal(null)}>
-          <label className="tourism-choice">
-            <input
-              type="checkbox"
-              checked={tourismEnabled}
-              onChange={(e) => setTourismEnabled(e.target.checked)}
+      <DialogLoadBoundary
+        key={modal ?? (pausePlace ? "pause" : "closed")}
+        onClose={() => {
+          setModal(null);
+          closePause();
+          setPendingReplacement(null);
+        }}
+      >
+        <Suspense
+          fallback={
+            <Modal
+              title="Laden…"
+              close={() => {
+                setModal(null);
+                setPendingReplacement(null);
+              }}
+            >
+              <p role="status">Venster laden…</p>
+            </Modal>
+          }
+        >
+          {modal === "layers" && (
+            <LayersDialog
+              tileLayer={tileLayer}
+              onChoose={setTileLayer}
+              onClose={() => setModal(null)}
             />
-            Toeristische plaatsen tonen
-          </label>
-          <fieldset className="tourism-options">
-            <legend>Wat wil je zien?</legend>
-            {Object.entries(tourismCategories).map(([key, category]) => (
-              <label className="tourism-choice" key={key}>
-                <input
-                  type="checkbox"
-                  checked={tourismFilter.includes(key)}
-                  onChange={(e) =>
-                    setTourismFilter((current) =>
-                      e.target.checked ? [...current, key] : current.filter((c) => c !== key),
-                    )
-                  }
-                />
-                <span aria-hidden="true">{category.symbol}</span>
-                {category.label}
-              </label>
-            ))}
-          </fieldset>
-          <label className="tourism-choice">
-            <input
-              type="checkbox"
-              checked={alongRoute}
-              onChange={(e) => setAlongRoute(e.target.checked)}
+          )}
+          {modal === "library" && (
+            <LibraryDialog
+              library={library}
+              activeId={activeId}
+              onPersist={persist}
+              onOpen={(r) => replace(r.stops, r.name, r.id, r.speed ?? 20, "", r.pauses ?? [])}
+              onDeactivate={() => setActiveId(null)}
+              onImport={() => upload.current?.click()}
+              onImportQr={({ stops: importedStops, name: importedName }) => {
+                if (!baseNetwork) throw Error("Wacht tot het netwerk geladen is.");
+                planRoute(baseNetwork, importedStops);
+                const current = readLibrary();
+                const imported: SavedRoute = {
+                  id: crypto.randomUUID(),
+                  name: importedName,
+                  stops: importedStops,
+                  speed: 20,
+                  favorite: false,
+                  updatedAt: new Date().toISOString(),
+                };
+                if (!persist([...current, imported]))
+                  throw Error("De route kon niet worden bewaard. Controleer de browseropslag.");
+                setNotice("QR-route toegevoegd aan Mijn routes.");
+              }}
+              onClose={() => setModal(null)}
             />
-            Alleen langs mijn route (binnen 500 m)
-          </label>
-          {alongRoute && !valid && (
-            <p className="muted">Plan eerst een route om plaatsen erlangs te zien.</p>
           )}
-          <p className="muted">
-            De routelijst toont bezienswaardigheden, toiletten en drinkwater binnen 50 meter. Een
-            gekozen pauzeplaats blijft altijd in je route.
-          </p>
-          <button className="primary" onClick={() => setModal(null)}>
-            Klaar
-          </button>
-        </Modal>
-      )}
-      {pausePlace && (
-        <Modal title="Pauzeplaats toevoegen" close={closePause}>
-          <p className="unsaved-route-name">{pausePlace.name}</p>
-          <label className="field-label" htmlFor="pause-minutes">
-            Pauzetijd
-          </label>
-          <select
-            className="pause-time-select"
-            id="pause-minutes"
-            value={pauseMinutes}
-            disabled={pauseBusy}
-            onChange={(e) => {
-              setPauseMinutes(Number(e.target.value));
-              setPauseProposal(null);
-            }}
-          >
-            {[0, 10, 15, 20, 30, 45, 60, 90, 120].map((n) => (
-              <option key={n} value={n}>
-                {n === 0 ? "Geen pauzetijd" : n + " minuten"}
-              </option>
-            ))}
-          </select>
-          {!valid && <p className="muted">Plan eerst een route met minstens twee knooppunten.</p>}
-          <p className="muted">
-            We berekenen een fietsbare verbinding vanaf een routeknooppunt naar deze plaats en
-            terug. De extra afstand en pauzetijd tellen mee. Nieuwe verbindingen worden via BRouter
-            berekend.
-          </p>
-          {pauseError && (
-            <p role="alert" className="missing-start">
-              {pauseError}
-            </p>
-          )}
-          {pauseProposal && (
-            <p>
-              Extra fietsafstand: <strong>{km(pauseProposal.extra)} km</strong> · Pauze:{" "}
-              <strong>{pauseMinutes} min</strong>
-            </p>
-          )}
-          <div className="modal-actions">
-            <button onClick={closePause}>Annuleren</button>
-            {pauseProposal ? (
-              <button
-                className="primary"
-                onClick={() => {
-                  setPauses((current) => [...current, pauseProposal.pause]);
-                  pushRoute(pauseProposal.stops);
-                  setRouteReady(true);
-                  setPausePlace(null);
-                  setNotice("Pauzeplaats toegevoegd.");
-                }}
-              >
-                Pauzeplaats toevoegen
-              </button>
-            ) : (
-              <button
-                className="primary"
-                disabled={pauseBusy || !valid || riding}
-                onClick={() => void proposePause()}
-              >
-                {pauseBusy ? "Verbinding berekenen…" : "Verbinding bekijken"}
-              </button>
-            )}
-          </div>
-        </Modal>
-      )}
-      {modal === "info" && (
-        <Modal title="Over Fietsroutes" close={() => setModal(null)}>
-          <p className="app-version">v{__APP_VERSION__}</p>
-          <p>
-            Plan via het fietsnetwerk van Vlaanderen en Nederlands Limburg. De blauwe lijn volgt de
-            meegeleverde trajectgeometrie.
-          </p>
-          <h3>Netwerkgegevens</h3>
-          {baseNetwork?.data.regions?.map((region) => (
-            <section key={region.name}>
-              <h4>{region.name}</h4>
-              <ul className="network-details">
-                <li>Snapshot van {new Date(region.fetchedAt).toLocaleDateString("nl-BE")}</li>
-                <li>{region.numbered.toLocaleString("nl-BE")} genummerde knooppunten</li>
-                <li>{region.edges.toLocaleString("nl-BE")} beschikbare trajecten</li>
-                {region.oneWay !== null && (
-                  <li>{region.oneWay.toLocaleString("nl-BE")} éénrichtingstrajecten</li>
+          {modal === "share" && valid && (
+            <Modal title="Deel je route" close={() => setModal(null)}>
+              <Suspense fallback={<p role="status">QR-code laden…</p>}>
+                {pauses.some((p) => stops.includes(p.id)) ? (
+                  <>
+                    <p>
+                      Deel deze route als GPX om de pauzeplaatsen en hun verbindingen mee te nemen.
+                    </p>
+                    <button
+                      onClick={() =>
+                        downloadFile(
+                          exportGpx(
+                            route!,
+                            name,
+                            network!,
+                            pauses.filter((p) => stops.includes(p.id)),
+                          ),
+                          gpxFilename(name),
+                          "application/gpx+xml",
+                        )
+                      }
+                    >
+                      <Download size={18} />
+                      GPX met pauzeplaatsen
+                    </button>
+                  </>
+                ) : (
+                  <ShareRoute stops={stops} name={name} />
                 )}
-                <li>{region.excluded.toLocaleString("nl-BE")} uitgesloten brontrajecten</li>
-              </ul>
-              {region.oneWay === null && (
-                <p className="muted">
-                  De bron geeft geen rijrichting op. De planner behandelt deze trajecten als
-                  tweerichtingsverbindingen.
-                </p>
-              )}
-            </section>
-          ))}
-          <h3>Toeristische plaatsen</h3>
-          <p>
-            {__TOURISM_METADATA__.count.toLocaleString("nl-BE")} plaatsen uit OpenStreetMap rond het
-            Vlaamse fietsnetwerk. Snapshot van{" "}
-            {new Date(__TOURISM_METADATA__.fetchedAt).toLocaleDateString("nl-BE")}. Het kaartgebied
-            kan over de gewestgrenzen lopen.
-          </p>
-          <h3>Op je mobiele telefoon</h3>
-          <p>
-            Installeer via je browsermenu (Toevoegen aan beginscherm). Na de eerste volledige online
-            laadbeurt zijn de app en het netwerk offline beschikbaar in de productieversie. Bewaarde
-            routes blijven op dit apparaat.
-          </p>
-          <p>
-            Kaarttegels vereisen internet. De gestippelde aanrijroute volgt fietsbare wegen via
-            BRouter; daarvoor worden je locatie en het startpunt naar BRouter gestuurd. GPS werkt
-            zolang de app op de voorgrond staat; achtergrondnavigatie en gesproken
-            afslagaanwijzingen zijn nog niet beschikbaar.
-          </p>
-          <h3>Uitwisseling</h3>
-          <p>
-            GPX exporteert het traject en de gekozen knooppunten. GPX uit deze app kan opnieuw
-            worden bewerkt; externe GPX-koppeling volgt later. Deellinks bevatten de gekozen punten
-            en worden opnieuw berekend.
-          </p>
-          <ul className="source-links">
-            <li>
-              <a
-                href="https://metadata.vlaanderen.be/srv/api/records/c91e9b9d-6465-4dec-beeb-16fdc6d759a0"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Toerisme Vlaanderen (netwerkbron en licentie)
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                © OpenStreetMap-bijdragers
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://toerismevlaanderen.be/nl/cijfers/open-data"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Toerisme Vlaanderen &amp; provincies
-              </a>
-            </li>
-            <li>
-              <a href="https://www.cyclosm.org/" target="_blank" rel="noopener noreferrer">
-                CyclOSM
-              </a>
-            </li>
-            <li>
-              <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">
-                Leaflet
-              </a>
-            </li>
-          </ul>
-        </Modal>
-      )}
-      {pendingReplacement && (
-        <UnsavedChangesDialog
-          name={name}
-          valid={valid}
-          storageBlocked={Boolean(libraryError)}
-          error={replacementError}
-          onCancel={() => setPendingReplacement(null)}
-          onSave={() => {
-            if (save()) {
-              const next = pendingReplacement;
-              setPendingReplacement(null);
-              next.run();
-            } else
-              setReplacementError(
-                "Bewaren is niet gelukt. Je huidige route blijft behouden. Probeer opnieuw of exporteer een GPX.",
-              );
-          }}
-          onDiscard={() => {
-            const next = pendingReplacement;
-            setPendingReplacement(null);
-            next.run();
-          }}
-        />
-      )}
+              </Suspense>
+            </Modal>
+          )}
+          {modal === "round" && network && (
+            <Modal title="Kies jouw rondrit" close={() => setModal(null)}>
+              <RoundTripChooser
+                network={network}
+                start={stops[0]}
+                targetKm={targetKm}
+                onDistance={setTargetKm}
+                speed={speed}
+                onChoose={(result, direction) =>
+                  replace(
+                    result.stops,
+                    roundTripName(
+                      network.nodes.get(result.stops[0])!.number,
+                      result.meters,
+                      direction,
+                    ),
+                  )
+                }
+              />
+            </Modal>
+          )}
+          {modal === "tourism" && (
+            <TourismDialog
+              tourismEnabled={tourismEnabled}
+              setTourismEnabled={setTourismEnabled}
+              tourismFilter={tourismFilter}
+              setTourismFilter={setTourismFilter}
+              alongRoute={alongRoute}
+              setAlongRoute={setAlongRoute}
+              valid={valid}
+              onClose={() => setModal(null)}
+            />
+          )}
+          {pausePlace && (
+            <PauseDialog
+              pausePlace={pausePlace}
+              pauseMinutes={pauseMinutes}
+              setPauseMinutes={setPauseMinutes}
+              pauseProposal={pauseProposal}
+              setPauseProposal={setPauseProposal}
+              pauseBusy={pauseBusy}
+              pauseError={pauseError}
+              closePause={closePause}
+              valid={valid}
+              riding={riding}
+              proposePause={proposePause}
+              onConfirm={() => {
+                if (!pauseProposal) return;
+                setPauses((current) => [...current, pauseProposal.pause]);
+                pushRoute(pauseProposal.stops);
+                setRouteReady(true);
+                setPausePlace(null);
+                setNotice("Pauzeplaats toegevoegd.");
+              }}
+            />
+          )}
+          {modal === "info" && (
+            <InfoDialog regions={baseNetwork?.data.regions} onClose={() => setModal(null)} />
+          )}
+          {pendingReplacement && (
+            <UnsavedChangesDialog
+              name={name}
+              valid={valid}
+              storageBlocked={Boolean(libraryError)}
+              error={replacementError}
+              onCancel={() => setPendingReplacement(null)}
+              onSave={() => {
+                if (save()) {
+                  const next = pendingReplacement;
+                  setPendingReplacement(null);
+                  next.run();
+                } else
+                  setReplacementError(
+                    "Bewaren is niet gelukt. Je huidige route blijft behouden. Probeer opnieuw of exporteer een GPX.",
+                  );
+              }}
+              onDiscard={() => {
+                const next = pendingReplacement;
+                setPendingReplacement(null);
+                next.run();
+              }}
+            />
+          )}
+        </Suspense>
+      </DialogLoadBoundary>
       <section className="print-strip">
         <h1>{name}</h1>
         <p>

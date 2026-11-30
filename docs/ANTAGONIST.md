@@ -8,7 +8,7 @@ Op Antagonist zijn voor deze versie geen npm-installatie, Node-proces, database,
 
 ## Domein en HTTPS
 
-Gebruik een eigen domein of subdomein met de app in de hoofdmap daarvan, bijvoorbeeld `https://fietsen.voorbeeld.nl/`. De build gebruikt absolute paden zoals `/assets/` en `/data/network.json`; installatie onder een pad als `/fietsroutes/` is momenteel niet ondersteund.
+Gebruik een eigen domein of subdomein met de app in de hoofdmap daarvan, bijvoorbeeld `https://fietsen.voorbeeld.nl/`. De build gebruikt absolute paden zoals `/assets/` en `/data/netwerk-be-vlaanderen.json`; installatie onder een pad als `/fietsroutes/` is momenteel niet ondersteund.
 
 Zorg dat HTTPS actief is, met een geldig certificaat, en configureer het domein voor gebruik via HTTPS. Dit is nodig voor geolocatie en de serviceworker/PWA. Antagonist beschrijft [SSL](https://help.antagonist.nl/hc/nl/articles/8523984806417-Welke-verschillende-SSL-vormen-zijn-er) en [subdomeinen aanmaken](https://help.antagonist.nl/hc/nl/articles/8523999326737-Hoe-kan-ik-subdomeinen-aanmaken) in de eigen documentatie.
 
@@ -36,7 +36,10 @@ dist/
   index.html
   index.php
   assets/
-  data/network.json
+  data/netwerk-be-vlaanderen.json
+  data/netwerk-nl-limburg.json
+  data/toerisme-be-vlaanderen.json
+  data/toerisme-nl-limburg.json
   manifest.webmanifest
   sw.js
   icon.svg
@@ -52,7 +55,7 @@ dist/
 1. Maak zo nodig eerst een backup van de bestaande website in de doelmap.
 2. Verbind via de bestandsbeheerder of FTPES met je hostingpakket. Antagonist noemt `public_html` als uploadmap; zie [de FTP-instellingen](https://help.antagonist.nl/hc/nl/articles/8524008537489-Welke-instellingen-heb-ik-nodig-voor-FTP). Kies bij een subdomein de bijbehorende documentroot uit DirectAdmin.
 3. Upload de **inhoud** van `dist/` naar die map. Maak dus geen extra `dist`-map onder de documentroot.
-4. Neem ook `.htaccess`, `data/`, de serviceworker en alle bestanden met een hash in de naam mee, inclusief de rondritworker en de afzonderlijk geladen QR-deelmodule. Laat verborgen bestanden in je bestandsbeheerder tonen om `.htaccess` te controleren.
+4. Neem ook `.htaccess`, `data/`, de serviceworker en alle bestanden met een hash in de naam mee, inclusief de rondritworker, kaartbibliotheek en afzonderlijk geladen dialoog- en QR-modules. Laat verborgen bestanden in je bestandsbeheerder tonen om `.htaccess` te controleren.
 5. Open het HTTPS-adres en voer de onderstaande controles uit.
 
 De QR-deellink gebruikt het publieke adres `https://fietsroutes.kreaweb.be/`. Bij verhuizing naar een ander domein moet `publicAppUrl` in `src/domain/sharing.ts` worden aangepast en opnieuw worden gebouwd. Ontvangers hebben dezelfde nieuwe appfunctionaliteit en passende netwerkgegevens nodig om een meegestuurde naam en éénrichtingstrajecten te gebruiken.
@@ -109,8 +112,10 @@ Kaarttegels komen van OSM of CyclOSM, plaatszoeken gebruikt Photon en de aanrijr
 
 Bij updates van het officiële netwerk voer je de importer op de ontwikkelcomputer of in CI uit, controleer je de resultaten en publiceer je opnieuw. Op Antagonist is daarvoor geen download- of importtaak nodig.
 
-Gebruik lokaal `npm run data:vlaanderen` voor ophalen, testen, bouwen en inpakken in één opdracht. Zie [updates automatiseren](UPDATES.md) voor periodieke alternatieven. Er is nog geen periodieke taak of automatische upload ingesteld.
+Gebruik lokaal `npm run data:netwerk-be-vlaanderen` voor ophalen, testen, bouwen en inpakken in één opdracht. Zie [updates automatiseren](UPDATES.md) voor periodieke alternatieven. Er is nog geen periodieke taak of automatische upload ingesteld.
 
 De lokale Flock-werking en build kunnen hier worden gecontroleerd. De serverconfiguratie en volledige werking op het eigen Antagonist-account moeten na de daadwerkelijke upload nog worden geverifieerd; er is in deze taak niet op Antagonist ingelogd of gepubliceerd.
 
 
+
+Bij bijwerken naar v1.5.0 moeten alle vier bovenstaande gegevensbestanden met hun nieuwe Nederlandstalige namen worden geüpload. Publiceer ze samen met de nieuwe appcode; de eerdere namen network.json, network-nl-limburg.json en tourism.json worden door de nieuwe app niet meer geladen.

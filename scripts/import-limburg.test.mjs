@@ -34,7 +34,7 @@ for (const scenario of [
     const cwd = await mkdtemp(join(tmpdir(), "limburg-import-"));
     try {
       await mkdir(join(cwd, "public/data"), { recursive: true });
-      const target = join(cwd, "public/data/network-nl-limburg.json");
+      const target = join(cwd, "public/data/netwerk-nl-limburg.json");
       const original = JSON.stringify({
         edges: Array(scenario.edges).fill({}),
         junctions: Array(scenario.nodes).fill({}),
@@ -51,7 +51,7 @@ for (const scenario of [
         assert.notEqual(result.status, 0);
         assert.match(result.stderr, /Meer dan 30% minder Limburgse/);
         assert.equal(await readFile(target, "utf8"), original);
-        assert.deepEqual(await readdir(join(cwd, "public/data")), ["network-nl-limburg.json"]);
+        assert.deepEqual(await readdir(join(cwd, "public/data")), ["netwerk-nl-limburg.json"]);
       } else {
         assert.equal(result.status, 0, result.stderr);
         const data = JSON.parse(await readFile(target, "utf8"));

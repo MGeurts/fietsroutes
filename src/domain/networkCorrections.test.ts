@@ -5,7 +5,7 @@ import { createNetwork, planRoute, type Dataset } from "./network";
 import { parseDataset } from "./datasetValidation";
 import { hasExtraLoops } from "./roundTrips";
 
-const source: Dataset = JSON.parse(readFileSync("public/data/network.json", "utf8"));
+const source: Dataset = JSON.parse(readFileSync("public/data/netwerk-be-vlaanderen.json", "utf8"));
 it("neemt rechtsaf van 251 naar 62 en behoudt de verplichte oversteek in de terugrichting", () => {
   const corrected = applyNetworkCorrections(source),
     network = createNetwork(corrected);

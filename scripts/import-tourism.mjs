@@ -5,18 +5,23 @@ import { setTimeout as delay } from "node:timers/promises";
 import { normalizeTourism, parseTourismSnapshot } from "../src/domain/tourism.ts";
 import { requestOverpass } from "./overpass-request.mjs";
 import { importTourism, tourismQueries } from "./tourism-import-core.mjs";
+import { tourismRegion } from "./tourism-regions.mjs";
 
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes("--help")) {
     console.log(
-      "npm run data:tourism [-- --fresh]\nHervat standaard een onvoltooide import van maximaal 6 uur oud. --fresh haalt alle gebieden opnieuw op.",
+      "npm run data:toerisme-be-vlaanderen of npm run data:toerisme-nl-limburg [-- --fresh]\nHervat standaard een onvoltooide import van maximaal 6 uur oud. --fresh haalt het gekozen gebied opnieuw op.",
     );
     return;
   }
-  if (args.some((arg) => arg !== "--fresh"))
+  if (
+    args.some((arg) => arg !== "--fresh" && !arg.startsWith("--region=")) ||
+    args.filter((arg) => arg.startsWith("--region=")).length > 1
+  )
     throw Error("Onbekende optie. Gebruik --help voor uitleg.");
-  const cacheDir = fileURLToPath(new URL("../.cache/tourism-import/", import.meta.url));
+  const region = tourismRegion(args.find((arg) => arg.startsWith("--region="))?.slice(9));
+  const cacheDir = fileURLToPath(new URL(`../.cache/${region.cache}/`, import.meta.url));
   await mkdir(cacheDir, { recursive: true });
   const lockFile = join(cacheDir, "import.lock");
   let lock;
@@ -47,7 +52,7 @@ async function main() {
   const wait = (ms) => delay(ms, undefined, { signal: controller.signal });
   try {
     const queries = [];
-    for (const filename of ["network.json"]) {
+    for (const filename of [region.network]) {
       const network = JSON.parse(
         await readFile(new URL("../public/data/" + filename, import.meta.url), "utf8"),
       );
@@ -69,7 +74,7 @@ async function main() {
     await importTourism({
       queries,
       cacheDir,
-      target: fileURLToPath(new URL("../public/data/tourism.json", import.meta.url)),
+      target: fileURLToPath(new URL(`../public/data/${region.target}`, import.meta.url)),
       fetchBox: (query, signal) => requestOverpass(query, { signal, wait }),
       normalize: normalizeTourism,
       validate: parseTourismSnapshot,

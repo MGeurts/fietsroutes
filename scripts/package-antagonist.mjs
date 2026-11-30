@@ -21,8 +21,10 @@ await collect(build);
 for (const required of [
   ".htaccess",
   "index.html",
-  "data/network.json",
-  "data/network-nl-limburg.json",
+  "data/netwerk-be-vlaanderen.json",
+  "data/netwerk-nl-limburg.json",
+  "data/toerisme-be-vlaanderen.json",
+  "data/toerisme-nl-limburg.json",
   "sw.js",
   "manifest.webmanifest",
 ]) {

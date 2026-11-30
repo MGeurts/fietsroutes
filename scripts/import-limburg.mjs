@@ -5,7 +5,7 @@ import { requestOverpass } from "./overpass-request.mjs";
 
 const input = process.argv[2];
 if (process.argv.length > 3 || (input?.startsWith("--") && input !== "--cached"))
-  throw Error("Gebruik: npm run data:limburg:refresh -- [bestand.json | --cached]");
+  throw Error("Gebruik: npm run data:netwerk-nl-limburg:refresh -- [bestand.json | --cached]");
 await mkdir(".cache", { recursive: true });
 const cache = ".cache/limburg-node.json";
 const source = input
@@ -196,7 +196,7 @@ for (const relation of elements.values()) {
 }
 if (edges.length < 100)
   throw Error("Te weinig gevalideerde Limburgse verbindingen; bestaande snapshot behouden");
-const path = "public/data/network-nl-limburg.json";
+const path = "public/data/netwerk-nl-limburg.json";
 let previous;
 try {
   previous = JSON.parse(await readFile(path, "utf8"));

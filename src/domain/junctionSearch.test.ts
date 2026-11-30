@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { createNetwork, type Dataset } from "./network";
 import { searchJunctions } from "./places";
 const data = JSON.parse(
-  readFileSync(new URL("../../public/data/network.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../public/data/netwerk-be-vlaanderen.json", import.meta.url), "utf8"),
 ) as Dataset;
 const network = createNetwork(data);
 it("toont de Limburgse 64 in Zutendaal bovenaan, ook als die achteraan in de brondata staat", () => {

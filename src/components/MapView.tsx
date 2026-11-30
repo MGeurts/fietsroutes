@@ -1,3 +1,4 @@
+import { loadRegionalTourism } from "../domain/regionalTourism";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "../leafletRuntime";
 import "leaflet-rotate";
@@ -6,7 +7,7 @@ import type { Network, PlannedRoute, Position } from "../domain/network";
 import type { Approach } from "../domain/approach";
 import { mapPointRoles, pointRoleLabels, type PointRole } from "../domain/pointRoles";
 import { SpatialGrid, lineBox, pointBox, type Box } from "../domain/spatialIndex";
-import { parseTourismSnapshot, type TourismSnapshot, type TourismPlace } from "../domain/tourism";
+import { type TourismSnapshot, type TourismPlace } from "../domain/tourism";
 import type { RouteViewpoint } from "../domain/routeViewpoints";
 import { routeViewpoints } from "../domain/routeViewpoints";
 import { addTourismLayer, tourismPopup } from "./tourismLayer";
@@ -77,7 +78,8 @@ export function MapView({
   const [tourismStatus, setTourismStatus] = useState("");
   const [tourismRetry, setTourismRetry] = useState(0);
   const [tourismFailed, setTourismFailed] = useState(false);
-  const tourismData = useRef<TourismSnapshot | null>(null);
+  const tourismData = useRef(new Map<string, TourismSnapshot>());
+  const [tourismWarning, setTourismWarning] = useState("");
   const tourismCallback = useRef(onTourismData);
   tourismCallback.current = onTourismData;
   const callback = useRef(onSelect);
@@ -206,17 +208,22 @@ export function MapView({
     let disposed = false,
       cleanup: (() => void) | undefined;
     setTourismFailed(false);
+    setTourismWarning("");
     setTourismStatus("Toeristische plaatsen laden…");
     async function load() {
       try {
-        let data = tourismData.current;
-        if (!data) {
-          const response = await fetch("/data/tourism.json", { signal: controller.signal });
-          if (!response.ok) throw Error("Toerismegegevens niet beschikbaar.");
-          data = parseTourismSnapshot(await response.json());
-        }
+        const result = await loadRegionalTourism(tourismData.current, controller.signal);
         if (disposed) return;
-        tourismData.current = data;
+        if (!result.data) throw Error("Toerismegegevens niet beschikbaar.");
+        const data = result.data;
+        setTourismWarning(
+          result.missing.length
+            ? "Toerisme voor " +
+                result.missing.join(" en ") +
+                " is niet beschikbaar. De overige regio wordt getoond."
+            : "",
+        );
+        setTourismFailed(result.missing.length > 0);
         tourismCallback.current?.(data);
         const selected = data.places.filter(
           (p) => !tourismCategories || tourismCategories.includes(p.category),
@@ -555,7 +562,7 @@ export function MapView({
       />
       {tourismEnabled && tourismFailed && (
         <div className={`tourism-status ${riding ? "during-ride" : ""}`} role="status">
-          {tourismStatus}
+          {tourismWarning || tourismStatus}
           {tourismFailed && <button onClick={() => setTourismRetry((n) => n + 1)}>Opnieuw</button>}
         </div>
       )}

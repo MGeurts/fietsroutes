@@ -86,7 +86,7 @@ beforeEach(() => {
     vi.fn(async (path: string) => ({
       ok: true,
       json: async () =>
-        path === "/data/network.json" ? data : { ...data, junctions: [], edges: [] },
+        path === "/data/netwerk-be-vlaanderen.json" ? data : { ...data, junctions: [], edges: [] },
     })),
   );
   element = document.createElement("div");
@@ -150,6 +150,9 @@ it("importeert een QR-deellink in Mijn routes zonder de werkroute te vervangen",
   await act(async () =>
     element.querySelector<HTMLButtonElement>('[aria-label="Mijn routes"]')!.click(),
   );
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
   const click = async (label: string) =>
     act(async () =>
       [...element.querySelectorAll("button")]
@@ -195,6 +198,9 @@ it("bekijkt en bevestigt een pauzeverbinding, bewaart die en heropent ze zonder 
         position: [3, 51.001],
       }),
     );
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
     const button = (text: string) =>
       [...element.querySelectorAll("button")].find((b) => b.textContent === text)!;
     await act(async () => button("Verbinding bekijken").click());
@@ -225,6 +231,9 @@ it("onthoudt categoriefilters en de keuze alleen langs de route", async () => {
   await act(async () =>
     element.querySelector<HTMLButtonElement>('[aria-label="Toerisme instellen"]')!.click(),
   );
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
   const labels = [...element.querySelectorAll("label")];
   await act(async () =>
     (

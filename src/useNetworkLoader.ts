@@ -28,7 +28,10 @@ export function useNetworkLoader(
       if (!response.ok) throw Error(`Het netwerk kon niet worden geladen (${path}).`);
       return parseDataset(await response.json());
     };
-    void Promise.all([load("/data/network.json"), load("/data/network-nl-limburg.json")])
+    void Promise.all([
+      load("/data/netwerk-be-vlaanderen.json"),
+      load("/data/netwerk-nl-limburg.json"),
+    ])
       .then(([vlaanderen, limburg]) => {
         if (controller.signal.aborted) return;
         const next = createNetwork(

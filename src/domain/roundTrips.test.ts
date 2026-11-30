@@ -9,7 +9,7 @@ import {
   hasExtraLoops,
 } from "./roundTrips";
 import { combineRegionalNetworks } from "./regionalNetwork";
-const data = JSON.parse(readFileSync("public/data/network.json", "utf8")) as Dataset,
+const data = JSON.parse(readFileSync("public/data/netwerk-be-vlaanderen.json", "utf8")) as Dataset,
   network = createNetwork(data);
 it("vindt vier officiële lussen rond Zutendaal met passende afstand en windrichting", () => {
   const start = [...network.nodes.values()]
@@ -102,7 +102,7 @@ it("weigert een lokale uitstulping maar accepteert doorrijden over verspreide pu
 });
 it("herkent een extra lus bij gesplitste knooppunten, maar accepteert een bronkoppeling en terugkeer naar de start", () => {
   const limburg = JSON.parse(
-    readFileSync("public/data/network-nl-limburg.json", "utf8"),
+    readFileSync("public/data/netwerk-nl-limburg.json", "utf8"),
   ) as Dataset;
   const combined = createNetwork(combineRegionalNetworks(data, limburg));
   const route = (junctions: string[]) => ({ stops: junctions, junctions, steps: [], meters: 0 });

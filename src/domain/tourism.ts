@@ -21,6 +21,28 @@ export interface TourismSnapshot {
   fetchedAt: string;
   places: TourismPlace[];
 }
+
+/** Freshest regional record wins per typed OSM ID; equal timestamps keep source order. */
+export function combineTourismSnapshots(snapshots: TourismSnapshot[]): TourismSnapshot {
+  if (!snapshots.length) throw Error("Geen toerismegegevens beschikbaar.");
+  const places = new Map<string, { place: TourismPlace; timestamp: number }>();
+  let oldest = Infinity;
+  for (const source of snapshots) {
+    const snapshot = parseTourismSnapshot(source),
+      timestamp = Date.parse(snapshot.fetchedAt);
+    if (!Number.isFinite(timestamp)) throw Error("Ongeldige datum van toerismegegevens.");
+    oldest = Math.min(oldest, timestamp);
+    for (const place of snapshot.places) {
+      const existing = places.get(place.id);
+      if (!existing || timestamp > existing.timestamp) places.set(place.id, { place, timestamp });
+    }
+  }
+  return {
+    version: 1,
+    fetchedAt: new Date(oldest).toISOString(),
+    places: [...places.values()].map((record) => record.place),
+  };
+}
 const kinds: Record<string, [TourismCategory, string]> = {
   guest_house: ["stay", "B&B / gastenverblijf"],
   hotel: ["stay", "Hotel"],

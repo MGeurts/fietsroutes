@@ -17,7 +17,7 @@ it("maakt een publiek HTTPS-adres met alle gekozen punten in de juiste volgorde"
 it.each([4, 200])(
   "genereert een werkelijk decodeerbare QR-code voor %i gekozen punten",
   async (count) => {
-    const data = JSON.parse(readFileSync("public/data/network.json", "utf8"));
+    const data = JSON.parse(readFileSync("public/data/netwerk-be-vlaanderen.json", "utf8"));
     const stops = data.junctions
       .filter((n: { number: string | null }) => n.number)
       .slice(0, count)

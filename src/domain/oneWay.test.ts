@@ -80,7 +80,9 @@ it("importeert expliciete Eenrichting, behoudt tweerichting en weigert onbekende
   ).toEqual(edges[0].coordinates);
 });
 it("bevat echte eenrichtingsbrontrajecten uitsluitend in hun toegestane richting", () => {
-  const data = JSON.parse(readFileSync("public/data/network.json", "utf8")) as Dataset,
+  const data = JSON.parse(
+      readFileSync("public/data/netwerk-be-vlaanderen.json", "utf8"),
+    ) as Dataset,
     n = createNetwork(data);
   const directed = data.edges.filter((e) => e.oneWay);
   expect(directed.length).toBeGreaterThan(0);

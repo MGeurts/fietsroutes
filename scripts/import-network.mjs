@@ -37,7 +37,8 @@ const nodes = cached?.nodes ?? (await download("knoop_fiets"));
 const lines = cached?.lines ?? (await download("traject_fiets"));
 await mkdir(".cache", { recursive: true });
 const sourceFetchedAt = cached
-  ? (cached.fetchedAt ?? JSON.parse(await readFile("public/data/network.json", "utf8")).fetchedAt)
+  ? (cached.fetchedAt ??
+    JSON.parse(await readFile("public/data/netwerk-be-vlaanderen.json", "utf8")).fetchedAt)
   : new Date().toISOString();
 await writeFile(
   ".cache/wfs-source.json",
@@ -124,10 +125,10 @@ await mkdir("public/data", { recursive: true });
 const temporary = `.cache/network.${randomUUID()}.tmp`;
 await writeFile(temporary, JSON.stringify(dataset));
 try {
-  await replaceFile(temporary, "public/data/network.json");
+  await replaceFile(temporary, "public/data/netwerk-be-vlaanderen.json");
 } catch (error) {
   console.error(
-    `${error.message}\nOpnieuw verwerken zonder nieuwe download: npm run data:refresh -- --cached`,
+    `${error.message}\nOpnieuw verwerken zonder nieuwe download: npm run data:netwerk-be-vlaanderen:refresh -- --cached`,
   );
   process.exit(1);
 }

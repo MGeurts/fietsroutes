@@ -157,3 +157,9 @@ Bij een gesloten rondrit verschijnt bij de tussenliggende knooppunten in de lijs
 Open **Mijn routes → QR code scannen**. Een dialoog opent en start direct de camera; geef desgevraagd cameratoestemming. Een geldige Fietsroutes-QR-code wordt na netwerkcontrole automatisch aan de bibliotheek toegevoegd en de scandialoog sluit. Er is geen extra bevestigingsstap. Je huidige werkroute blijft behouden. Je kunt ook een QR-afbeelding kiezen of de deellink plakken en **Link lezen** kiezen; ook die import gebeurt direct na validatie. Onbekende knooppunten, een onbruikbare verbinding of een opslagfout blokkeren de import met een melding.
 
 De QR-code bevat één gedeelde route, geen volledige bibliotheekbackup. De routenaam en gekozen punten worden overgenomen; het fietsprofiel valt terug op E-bike (20 km/u), omdat de bestaande deellink geen profiel bevat. Pauzeroutes blijven via GPX overdraagbaar. Camerabeelden en QR-afbeeldingen worden lokaal verwerkt en niet geüpload. Voor de camera is HTTPS of localhost nodig. Sluiten of stoppen beëindigt de camera; zonder cameratoegang kun je een afbeelding of link gebruiken.
+
+### Toerisme in Vlaanderen en Nederlands Limburg
+
+De toerismelaag combineert de meegeleverde Vlaamse en Nederlands-Limburgse gegevens. Een plaats die in beide bestanden hetzelfde OSM-type en ID heeft wordt eenmaal weergegeven. De nieuwste versie krijgt voorrang. In Over de app staat het unieke totaal, met aantallen en datums per bron. Twee verschillende OSM-objecten kunnen dezelfde echte plaats voorstellen; zulke objecten worden niet automatisch op naam samengevoegd.
+
+Als toerismegegevens van één regio niet beschikbaar zijn, blijft de andere regio zichtbaar. Een melding benoemt de ontbrekende regio; kies **Opnieuw** om die bron opnieuw te laden. Zijn beide bestanden onbereikbaar, dan verschijnt de foutmelding voor de volledige toerismelaag.

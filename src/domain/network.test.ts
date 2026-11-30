@@ -110,7 +110,7 @@ describe("Bibliotheekimport", () => {
   });
 });
 describe("Volledige officiële Vlaamse dataset", () => {
-  const data: Dataset = JSON.parse(readFileSync("public/data/network.json", "utf8"));
+  const data: Dataset = JSON.parse(readFileSync("public/data/netwerk-be-vlaanderen.json", "utf8"));
   const network = createNetwork(data);
   it("heeft unieke identiteiten en controleerbare geometrie aan beide uiteinden", () => {
     expect(data.junctions.length).toBeGreaterThan(5000);
