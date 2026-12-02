@@ -129,6 +129,8 @@ De serviceworker precachet gebouwde appbestanden en de netwerksnapshot. Kaartteg
 
 ## Controles
 
+Alle testbestanden staan in `tests/`: applicatie- en componenttests in de hoofdmap, domeintests in `tests/domain/` en import- en scripttests in `tests/scripts/`. `npm test` voert zowel de Vitest-tests als de Node.js-scripttests uit. TypeScript en Biome nemen de testmap ook mee in hun controles.
+
 ```powershell
 npm test
 npm run build

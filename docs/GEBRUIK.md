@@ -92,6 +92,8 @@ Deze aanrijroute volgt fietsbare wegen uit OpenStreetMap en hoeft niet over het 
 
 ## Bewaren en de bibliotheek
 
+Iedere bewaarde route toont de berekende afstand en de geschatte fietstijd op basis van het bewaarde fietsprofiel (zonder pauzetijd). Een kleine kaartvoorvertoning toont het traject in blauw, omliggende fietspaden en het startpunt in groen en eindpunt in rood. Deze voorvertoning gebruikt het geladen knooppuntennetwerk en vereist geen extra kaartdownloads. Als een route niet meer berekend kan worden, verschijnt ‘Routegegevens niet beschikbaar’.
+
 Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- en eindpunt bestaat, kun je naast de naam **Suggestie** kiezen. Dit vervangt de naam door bijvoorbeeld `534 - Naar 64 - 25,3 km` of `534 - Rondrit - 32,2 km`. De suggestie gebruikt de actuele afstand en voegt geen externe zoekaanvragen toe. Je kunt de naam nadien zelf aanpassen. Tijdens navigatie is de knop uitgeschakeld. Open de bibliotheek via **Mijn routes**. Daar kun je zoeken, favorieten instellen, routes openen en routes verwijderen. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
 
 Na het openen van een bewaarde route verandert Bewaren in **Bijwerken**. Daarmee overschrijf je die route. **Als nieuwe kopie bewaren** maakt een aparte route met een volgnummer: `(kopie 1)`, `(kopie 2)`, enzovoort. Ook bij een kopie van een kopie loopt de nummering door. De nieuwe kopie wordt daarna de actieve route. Bestaande gelijknamige routes worden niet achteraf hernoemd.
@@ -129,7 +131,7 @@ Bij een verouderde weergave: herlaad de app, op een computer zo nodig met Ctrl+S
 
 ## Toeristische kaartlaag
 
-Klik op **Toerisme**, het informatie-icoon onderaan het Toerisme-bedieningsblok onder de centreerknop. De groene knop betekent dat toeristische informatie aan staat. Nogmaals klikken schakelt ze uit. Dit werkt met iedere achtergrondkaart. Het fietsnetwerk blijft zichtbaar. Vanaf zoomniveau 14 verschijnen aanklikbare iconen voor overnachtingen (B&B/gastenverblijven, hotels, hostels en campings), horeca, musea, attracties, uitkijkpunten, drinkwater, toiletten en fietsherstelpunten. Een popup toont naam, type en beschikbare adres-, telefoon- en websitegegevens zonder afzonderlijke OpenStreetMap-link; de kaart behoudt de bronvermelding. Plaatsen zijn informatiepunten; aanklikken voegt geen routepunt toe.
+Klik op **Toerisme**, het informatie-icoon bovenaan het Toerisme-bedieningsblok onder de centreerknop. De groene knop betekent dat toeristische informatie aan staat. Nogmaals klikken schakelt ze uit. Dit werkt met iedere achtergrondkaart. Het fietsnetwerk blijft zichtbaar. Vanaf zoomniveau 14 verschijnen aanklikbare iconen voor overnachtingen (B&B/gastenverblijven, hotels, hostels en campings), horeca, musea, attracties, uitkijkpunten, drinkwater, toiletten en fietsherstelpunten. Een popup toont naam, type en beschikbare adres-, telefoon- en websitegegevens zonder afzonderlijke OpenStreetMap-link; de kaart behoudt de bronvermelding. Plaatsen zijn informatiepunten; aanklikken voegt geen routepunt toe.
 
 De laag gebruikt een meegeleverde OpenStreetMap-momentopname van het rechthoekige netwerkgebied met een kleine marge, inclusief plaatsen over de gewest- en landsgrenzen binnen dat gebied. Gegevens kunnen ontbreken of verouderd zijn; openingsuren worden niet weergegeven. De aantallen en downloaddatums staan onder Netwerkgegevens in Over deze app. In drukke gebieden worden iconen uitgedund; zoom verder in voor meer plaatsen. Na volledige installatie zijn de gegevens offline beschikbaar; achtergrondkaarten en externe websites vereisen internet.
 
@@ -140,7 +142,7 @@ Tijdens het fietsen worden de toeristische punten uit de routelijst gemarkeerd m
 
 ## Toerisme instellen en pauzes plannen
 
-De instellingenknop bovenaan het Toerisme-bedieningsblok opent de categoriekeuze: overnachten, eten en drinken, bezienswaardigheden en onderweg. Kies desgewenst Alleen langs mijn route om de kaart tot plaatsen binnen 500 meter van het traject te beperken. Deze voorkeuren blijven op dit apparaat bewaard. Standaard staat Toerisme aan, Overnachten uit en staan de andere categorieën en Alleen langs mijn route aan. Eerder opgeslagen keuzes blijven behouden. De gewone Toerisme-knop blijft een aan/uitknop; rechtsklikken opent eveneens de instellingen.
+De instellingenknop onderaan het Toerisme-bedieningsblok opent de categoriekeuze: overnachten, eten en drinken, bezienswaardigheden en onderweg. Kies desgewenst Alleen langs mijn route om de kaart tot plaatsen binnen 500 meter van het traject te beperken. Deze voorkeuren blijven op dit apparaat bewaard. Standaard staat Toerisme aan, Overnachten uit en staan de andere categorieën en Alleen langs mijn route aan. Eerder opgeslagen keuzes blijven behouden. De gewone Toerisme-knop blijft een aan/uitknop; rechtsklikken opent eveneens de instellingen.
 
 Een klik op een toeristische plaats in de routelijst centreert de kaart, markeert de plaats kort en opent meteen de details. Tijdens navigatie toont de bovenste badge bij actieve plaatsen ook Over … m of Net voorbij.
 
@@ -154,7 +156,7 @@ Bij een gesloten rondrit verschijnt bij de tussenliggende knooppunten in de lijs
 
 ### Een gedeelde route via QR importeren
 
-Open **Mijn routes → QR code scannen**. Een dialoog opent en start direct de camera; geef desgevraagd cameratoestemming. Een geldige Fietsroutes-QR-code wordt na netwerkcontrole automatisch aan de bibliotheek toegevoegd en de scandialoog sluit. Er is geen extra bevestigingsstap. Je huidige werkroute blijft behouden. Je kunt ook een QR-afbeelding kiezen of de deellink plakken en **Link lezen** kiezen; ook die import gebeurt direct na validatie. Onbekende knooppunten, een onbruikbare verbinding of een opslagfout blokkeren de import met een melding.
+Open **Mijn routes → QR-code scannen**. Een dialoog opent en start direct de camera; geef desgevraagd cameratoestemming. Een geldige Fietsroutes-QR-code wordt na netwerkcontrole automatisch aan de bibliotheek toegevoegd en de scandialoog sluit. Er is geen extra bevestigingsstap. Je huidige werkroute blijft behouden. Je kunt ook een QR-afbeelding kiezen of de deellink plakken en **Link lezen** kiezen; ook die import gebeurt direct na validatie. Onbekende knooppunten, een onbruikbare verbinding of een opslagfout blokkeren de import met een melding.
 
 De QR-code bevat één gedeelde route, geen volledige bibliotheekbackup. De routenaam en gekozen punten worden overgenomen; het fietsprofiel valt terug op E-bike (20 km/u), omdat de bestaande deellink geen profiel bevat. Pauzeroutes blijven via GPX overdraagbaar. Camerabeelden en QR-afbeeldingen worden lokaal verwerkt en niet geüpload. Voor de camera is HTTPS of localhost nodig. Sluiten of stoppen beëindigt de camera; zonder cameratoegang kun je een afbeelding of link gebruiken.
 

@@ -1032,14 +1032,6 @@ export default function App() {
             </button>
             <div className="tourism-controls" role="group" aria-label="Toerismebediening">
               <button
-                className="map-button tourism-settings"
-                aria-label="Toerisme instellen"
-                title="Toerisme instellen"
-                onClick={() => setModal("tourism")}
-              >
-                <Settings2 size={18} />
-              </button>
-              <button
                 className="map-button tourism-toggle"
                 onContextMenu={(e) => {
                   e.preventDefault();
@@ -1051,6 +1043,14 @@ export default function App() {
                 onClick={() => setTourismEnabled((value) => !value)}
               >
                 <Info size={20} />
+              </button>
+              <button
+                className="map-button tourism-settings"
+                aria-label="Toerisme instellen"
+                title="Toerisme instellen"
+                onClick={() => setModal("tourism")}
+              >
+                <Settings2 size={18} />
               </button>
             </div>
             <div className="map-zoom-group">
@@ -1148,6 +1148,7 @@ export default function App() {
           )}
           {modal === "library" && (
             <LibraryDialog
+              network={baseNetwork}
               library={library}
               activeId={activeId}
               onPersist={persist}

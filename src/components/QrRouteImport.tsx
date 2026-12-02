@@ -131,7 +131,7 @@ export function QrRouteImport({ onImport, onClose }: Props) {
     }
   }
   return (
-    <Modal title="QR code scannen" close={onClose}>
+    <Modal title="QR-code scannen" close={onClose}>
       <section className="qr-route-import" aria-label="Route via QR-code importeren">
         <p>
           Richt de camera op de QR-code. Een geldige route wordt automatisch aan Mijn routes

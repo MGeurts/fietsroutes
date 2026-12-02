@@ -1,7 +1,7 @@
 {
   "name": "fietsroutes-vlaanderen",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.5.2",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -9,7 +9,7 @@
     "postbuild": "node scripts/package-antagonist.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run && npm run test:tourism-import",
-    "test:tourism-import": "node --test scripts/overpass-request.test.mjs scripts/tourism-import-core.test.mjs scripts/atomic-file.test.mjs scripts/import-limburg.test.mjs scripts/tourism-regions.test.mjs",
+    "test:tourism-import": "node --test tests/scripts/overpass-request.test.mjs tests/scripts/tourism-import-core.test.mjs tests/scripts/atomic-file.test.mjs tests/scripts/import-limburg.test.mjs tests/scripts/tourism-regions.test.mjs",
     "check:host": "node --use-system-ca scripts/check-host.mjs",
     "data:toerisme-be-vlaanderen": "node --use-system-ca scripts/import-tourism.mjs --region=be-vlaanderen",
     "data:netwerk-be-vlaanderen:refresh": "node scripts/import-network.mjs",
@@ -27,12 +27,12 @@
   },
   "overrides": {
     "glob": "^15.0.0",
-    "minimatch": "^11.0.9"
+    "minimatch": "^11.0.10"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
     "leaflet-rotate": "^0.6.2",
-    "lucide-react": "^1.84.0",
+    "lucide-react": "^1.86.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -44,12 +44,12 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "fflate": "^0.8.3",
     "jsdom": "^31.0.1",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-core": "^7.4.1",

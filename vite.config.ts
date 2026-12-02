@@ -43,7 +43,7 @@ export default defineConfig({
       },
     },
   },
-  test: { root: ".", include: ["src/**/*.test.{ts,tsx}"] },
+  test: { root: ".", include: ["tests/**/*.test.{ts,tsx}"] },
   plugins: [
     react(),
     VitePWA({

@@ -5,7 +5,10 @@ import type { SharedRouteInput } from "../domain/sharing";
 import { Modal } from "./Modal";
 import { downloadFile } from "../domain/gpx";
 import type { SavedRoute } from "../domain/storage";
+import type { Network } from "../domain/network";
+import { LibraryRoutePreview } from "./LibraryRoutePreview";
 interface Props {
+  network: Network | null;
   library: SavedRoute[];
   activeId: string | null;
   onPersist: (routes: SavedRoute[]) => boolean;
@@ -16,6 +19,7 @@ interface Props {
   onClose: () => void;
 }
 export function LibraryDialog({
+  network,
   library,
   activeId,
   onPersist,
@@ -72,6 +76,7 @@ export function LibraryDialog({
               </button>
               <button className="library-open" onClick={() => onOpen(r)}>
                 <strong>{r.name}</strong>
+                <LibraryRoutePreview route={r} network={network} />
                 <span
                   className="library-bike-profile"
                   title={`Bewaard met ${r.speed === undefined ? "standaardprofiel: " : ""}${({ 15: "Stadsfiets", 18: "Toerfiets", 20: "E-bike", 25: "Racefiets" } as Record<number, string>)[r.speed ?? 20]} · ${r.speed ?? 20} km/u`}
@@ -123,11 +128,7 @@ export function LibraryDialog({
             </div>
           ))}
       </div>
-      <div className="modal-actions">
-        <button onClick={() => setQrImport((value) => !value)}>
-          <QrCode size={18} />
-          QR code scannen
-        </button>
+      <div className="modal-actions library-actions">
         <button onClick={() => onImport()}>
           <Upload size={18} />
           Backup importeren
@@ -144,6 +145,10 @@ export function LibraryDialog({
         >
           <Download size={18} />
           Backup downloaden
+        </button>
+        <button className="library-qr-action" onClick={() => setQrImport((value) => !value)}>
+          <QrCode size={18} />
+          QR-code scannen
         </button>
       </div>
     </Modal>

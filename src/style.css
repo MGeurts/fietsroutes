@@ -748,6 +748,15 @@ small {
 .modal-actions button {
   font-size: 0.85rem;
 }
+.library-actions {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: start;
+}
+.library-qr-action {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .library-list {
   margin-top: 14px;
 }
@@ -779,6 +788,35 @@ small {
   color: #7a8e80;
   margin-top: 6px;
   font-size: 0.75rem;
+}
+.library-preview {
+  display: block;
+  margin: 8px 0;
+}
+.library-route-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.library-route-stats > span {
+  font-weight: 400;
+}
+.library-route-map {
+  display: block;
+  width: 100%;
+  height: 100px;
+  margin-top: 8px;
+  border: 1px solid #e0e9e2;
+  border-radius: 8px;
+  background: #f1f5ed;
+}
+.library-preview-unavailable {
+  display: block;
+  margin: 8px 0;
+  font-size: 0.8rem;
+  color: #708579;
 }
 .distance-input {
   display: flex;
@@ -1917,7 +1955,7 @@ small {
   border-radius: 9px 9px 0 0;
   box-shadow: none;
 }
-.map-control-stack .tourism-controls .tourism-toggle {
+.map-control-stack .tourism-controls .tourism-settings {
   border-top: 1px solid #e2e9e4;
   border-radius: 0 0 9px 9px;
 }
