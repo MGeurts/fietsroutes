@@ -22,6 +22,8 @@ Repository: [MGeurts/fietsroutes](https://github.com/MGeurts/fietsroutes).
 
 Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Limburg te plannen, te bewaren en op een smartphone te volgen. Gebouwd met React, TypeScript, Vite en Leaflet.
 
+![Fietsroutes Vlaanderen: routeplanner](docs/fietsroutes.png)
+
 ## Documentatie
 
 - [Gebruikershandleiding](docs/GEBRUIK.md): plannen, kaartbediening, rondritten, bibliotheek, GPX en fietsmodus.
