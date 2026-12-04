@@ -102,8 +102,8 @@ export function LibraryDialog({
                     Geopend
                   </span>
                 )}
+                <small>{r.stops.length} gekozen knooppunten</small>
                 <small>
-                  {r.stops.length} gekozen knooppunten ·{" "}
                   {new Date(r.updatedAt).toLocaleString("nl-BE", {
                     day: "2-digit",
                     month: "2-digit",

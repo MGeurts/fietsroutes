@@ -201,8 +201,9 @@ it("markeert een aangeklikt lijstpunt vier seconden en vervangt de vorige cirkel
     await act(async () =>
       root.render(<MapView {...props} focus={{ token: 1, position: [3, 51], highlight: true }} />),
     );
-    const first = state.circles.find((c) => c.options.radius === 30);
-    expect(first.options).toMatchObject({ fillColor: "#f6a3ac", interactive: false });
+    const first = state.markers.find((c) => c.options.icon?.className === "search-selection-icon");
+    expect(first.options.icon.html).toContain("search-selection-pulse");
+    expect(first.options.interactive).toBe(false);
     await act(async () => vi.advanceTimersByTime(2000));
     expect(first.remove).not.toHaveBeenCalled();
     await act(async () =>
@@ -211,11 +212,26 @@ it("markeert een aangeklikt lijstpunt vier seconden en vervangt de vorige cirkel
       ),
     );
     expect(first.remove).toHaveBeenCalled();
-    const second = state.circles.at(-1);
+    const second = state.markers.at(-1);
     await act(async () => vi.advanceTimersByTime(3999));
     expect(second.remove).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(1));
     expect(second.remove).toHaveBeenCalled();
+    for (const selection of [{ preview: true }]) {
+      await act(async () =>
+        root.render(
+          <MapView
+            {...props}
+            focus={{ token: 3, position: [3, 51], highlight: true, ...selection }}
+          />,
+        ),
+      );
+      const selected = state.markers.at(-1);
+      await act(async () => vi.advanceTimersByTime(60000));
+      expect(selected.remove).not.toHaveBeenCalled();
+      await act(async () => root.render(<MapView {...props} focus={{ token: 4 }} />));
+      expect(selected.remove).toHaveBeenCalled();
+    }
   } finally {
     vi.useRealTimers();
   }

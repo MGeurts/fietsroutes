@@ -50,7 +50,7 @@ import { MapView } from "./components/MapView";
 import { useDeviceLocation } from "./useDeviceLocation";
 import { useApproach } from "./useApproach";
 import { usePlaces } from "./usePlaces";
-import { normalizeSearch, searchJunctions } from "./domain/places";
+import { normalizeSearch, searchJunctions, searchTourism } from "./domain/places";
 import { pointRoleLabels } from "./domain/pointRoles";
 import { reversedRouteStops } from "./domain/reverseRoute";
 import { roundTripStopsFrom } from "./domain/roundTripStart";
@@ -179,6 +179,7 @@ export default function App() {
     position?: Position;
     route?: boolean;
     highlight?: boolean;
+    preview?: boolean;
     place?: TourismPlace;
     token: number;
   }>({ token: 0 });
@@ -459,11 +460,22 @@ export default function App() {
   const searchResults = useMemo(() => {
     const q = normalizeSearch(query);
     if (!q) return [];
-    return [
+    const last = network?.nodes.get(stops.at(-1) ?? "")?.position;
+    const origin = last ?? location ?? mapCenter ?? [3.73, 51.05];
+    const junctions = network
+      ? searchJunctions(
+          network,
+          q,
+          origin as Position,
+          last ? "laatste routepunt" : location ? "je positie" : "kaartmidden",
+        )
+      : [];
+    const others = [
+      ...searchTourism(tourism?.places ?? [], q, origin as Position),
       ...places.results,
-      ...(network ? searchJunctions(network, q, mapCenter ?? location ?? [3.73, 51.05]) : []),
     ];
-  }, [query, network, places.results, mapCenter, location]);
+    return [...(/^\d+$/.test(q) ? [...junctions, ...others] : [...others, ...junctions])];
+  }, [query, network, tourism, places.results, mapCenter, location, stops]);
   const displayedPoints = useMemo(
     () => (route && network ? routeItinerary(network, route) : []),
     [route, network],
@@ -930,12 +942,21 @@ export default function App() {
                   <Search size={20} />
                   <input
                     aria-label="Zoek een plaats of knooppunt"
-                    placeholder="Zoek plaats, netwerk of knooppunt…"
+                    placeholder="Zoek plaats, knooppunt of toerisme…"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setFocus({ token: Date.now() });
+                    }}
                   />
                   {query && (
-                    <button aria-label="Zoekopdracht wissen" onClick={() => setQuery("")}>
+                    <button
+                      aria-label="Zoekopdracht wissen"
+                      onClick={() => {
+                        setQuery("");
+                        setFocus({ token: Date.now() });
+                      }}
+                    >
                       <X size={18} />
                     </button>
                   )}
@@ -945,8 +966,40 @@ export default function App() {
                         ? searchResults.map((r) => (
                             <button
                               key={r.key}
+                              onMouseLeave={(event) => {
+                                if (event.currentTarget !== document.activeElement)
+                                  setFocus((current) =>
+                                    current.preview ? { token: Date.now() } : current,
+                                  );
+                              }}
+                              onBlur={() =>
+                                setFocus((current) =>
+                                  current.preview ? { token: Date.now() } : current,
+                                )
+                              }
+                              onMouseEnter={() =>
+                                setFocus({
+                                  position: r.position,
+                                  highlight: true,
+                                  preview: true,
+                                  token: Date.now(),
+                                })
+                              }
+                              onFocus={() =>
+                                setFocus({
+                                  position: r.position,
+                                  highlight: true,
+                                  preview: true,
+                                  token: Date.now(),
+                                })
+                              }
                               onClick={() => {
-                                setFocus({ position: r.position, token: Date.now() });
+                                if (r.place) focusTourism(r.place);
+                                else
+                                  setFocus({
+                                    position: r.position,
+                                    token: Date.now(),
+                                  });
                                 setQuery("");
                               }}
                             >
@@ -962,7 +1015,7 @@ export default function App() {
                             <p>
                               {query.trim().length < 2
                                 ? "Typ minstens twee letters voor een plaats, of zoek een knooppuntnummer."
-                                : "Geen plaats, knooppunt of netwerk gevonden."}
+                                : "Geen plaats, knooppunt, netwerk of toeristische plaats gevonden."}
                             </p>
                           )}
                       {places.loading && <p role="status">Plaatsen zoeken…</p>}

@@ -1,10 +1,43 @@
 import { distance, type Network, type Position } from "./network";
+import type { TourismPlace } from "./tourism";
+import towns from "./searchTowns.json";
 
 export interface PlaceResult {
   key: string;
   label: string;
   sub: string;
   position: Position;
+  place?: TourismPlace;
+}
+export function searchTourism(
+  places: TourismPlace[],
+  query: string,
+  origin: Position,
+): PlaceResult[] {
+  const q = normalizeSearch(query);
+  if (q.length < 2) return [];
+  const terms = q.split(" ");
+  return places
+    .filter((place) => {
+      const text = normalizeSearch([place.name, place.kind, place.address ?? ""].join(" "));
+      return terms.every((term) => text.includes(term));
+    })
+    .sort(
+      (a, b) =>
+        Number(normalizeSearch(b.name) === q) - Number(normalizeSearch(a.name) === q) ||
+        Number(normalizeSearch(b.name).startsWith(q)) -
+          Number(normalizeSearch(a.name).startsWith(q)) ||
+        distance(origin, a.position) - distance(origin, b.position) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, 12)
+    .map((place) => ({
+      key: `tourism:${place.id}`,
+      label: place.name,
+      sub: [place.kind, place.address].filter(Boolean).join(" · "),
+      position: place.position,
+      place,
+    }));
 }
 export const normalizeSearch = (query: string) =>
   query
@@ -100,10 +133,15 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
   return parsePlaces(await response.json(), query);
 }
 
-export function searchJunctions(network: Network, query: string, origin: Position): PlaceResult[] {
+export function searchJunctions(
+  network: Network,
+  query: string,
+  origin: Position,
+  reference = "kaartmidden",
+): PlaceResult[] {
   const q = normalizeSearch(query);
   if (!q) return [];
-  return [...network.nodes.values()]
+  const candidates = [...network.nodes.values()]
     .filter(
       (n) =>
         n.number &&
@@ -115,11 +153,65 @@ export function searchJunctions(network: Network, query: string, origin: Positio
         Number(b.number === q) - Number(a.number === q) ||
         distance(origin, a.position) - distance(origin, b.position) ||
         a.id.localeCompare(b.id),
-    )
-    .map((n) => ({
-      key: n.id,
-      label: "Knooppunt " + n.number,
-      sub: n.network,
-      position: n.position,
-    }));
+    );
+  const parent = new Map(candidates.map((n) => [n.id, n.id]));
+  const root = (id: string): string => {
+    const next = parent.get(id)!;
+    if (next !== id) parent.set(id, root(next));
+    return parent.get(id)!;
+  };
+  const merge = (a: string, b: string) => {
+    if (parent.has(a) && parent.has(b)) parent.set(root(b), root(a));
+  };
+  // Only verified source connectors or endpoints of the same directional
+  // relation establish identity here; proximity alone never merges results.
+  const relations = new Map<string, Set<string>>();
+  for (const edge of network.data.edges) {
+    if (edge.id.startsWith("connection:")) merge(edge.from, edge.to);
+    if (edge.oneWay && /^nl:\d+:\d+$/.test(edge.id)) {
+      const key = edge.id.split(":")[1];
+      const ids = relations.get(key) ?? new Set<string>();
+      if (parent.has(edge.from)) ids.add(edge.from);
+      if (parent.has(edge.to)) ids.add(edge.to);
+      relations.set(key, ids);
+    }
+  }
+  for (const ids of relations.values()) {
+    const nodes = [...ids].map((id) => network.nodes.get(id)!);
+    for (const a of nodes)
+      for (const b of nodes)
+        if (a.number === b.number && distance(a.position, b.position) <= 40) merge(a.id, b.id);
+  }
+  const seen = new Set<string>();
+  return candidates
+    .filter((n) => {
+      const key = root(n.id);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((n) => {
+      const country = n.id.startsWith("nl:") ? "NL" : "BE";
+      const town = towns
+        .filter((t) => t.country === country)
+        .reduce<(typeof towns)[number] | undefined>(
+          (best, t) =>
+            !best ||
+            distance(n.position, t.position as Position) <
+              distance(n.position, best.position as Position)
+              ? t
+              : best,
+          undefined,
+        );
+      const km = (distance(origin, n.position) / 1000).toLocaleString("nl-BE", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+      return {
+        key: n.id,
+        label: "Knooppunt " + n.number + (town ? ` · bij ${town.name}` : ""),
+        sub: `${country === "NL" ? "Nederland" : "België"} · ${km} km hemelsbreed vanaf ${reference}`,
+        position: n.position,
+      };
+    });
 }

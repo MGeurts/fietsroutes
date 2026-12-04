@@ -42,6 +42,21 @@ export function InfoDialog({
         keer getoond.
       </p>
       <ul>
+        <li>
+          Plaatsnamen bij zoekresultaten:{" "}
+          <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">
+            GeoNames
+          </a>{" "}
+          ·{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC BY 4.0
+          </a>{" "}
+          (geografisch gefilterd).
+        </li>
         {__TOURISM_METADATA__.sources.map((source) => (
           <li key={source.name}>
             {source.name}: {source.count.toLocaleString("nl-BE")} plaatsen ·{" "}

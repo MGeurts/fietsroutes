@@ -1,7 +1,7 @@
 {
   "name": "fietsroutes-vlaanderen",
   "private": true,
-  "version": "1.5.2",
+  "version": "1.5.3",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -32,14 +32,14 @@
   "dependencies": {
     "leaflet": "^1.9.4",
     "leaflet-rotate": "^0.6.2",
-    "lucide-react": "^1.86.0",
+    "lucide-react": "^1.87.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "jsqr": "^1.4.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

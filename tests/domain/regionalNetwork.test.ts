@@ -3,6 +3,58 @@ import { expect, it } from "vitest";
 import { combineRegionalNetworks } from "../../src/domain/regionalNetwork";
 import { createNetwork, planRoute, type Dataset } from "../../src/domain/network";
 
+it("verbindt Uikhoven 52 zodat 53–36 via 52 en 17 loopt, ook in omgekeerde richting", () => {
+  const read = (name: string): Dataset =>
+    JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
+  const vl = read("netwerk-be-vlaanderen"),
+    nl = read("netwerk-nl-limburg");
+  const source = JSON.stringify([vl, nl]);
+  const network = createNetwork(combineRegionalNetworks(vl, nl));
+  const route = planRoute(network, ["5432901", "nl:539129324"]);
+  expect(route.junctions.slice(0, 4)).toEqual([
+    "5432901",
+    "5422395",
+    "nl:2056791568",
+    "nl:42074673",
+  ]);
+  expect(route.junctions).not.toContain("5427111");
+  const reverse = planRoute(network, ["nl:539129324", "5432901"]);
+  expect(reverse.junctions.slice(-4)).toEqual([
+    "nl:42074673",
+    "nl:2056791568",
+    "5422395",
+    "5432901",
+  ]);
+  expect(route.meters).toBeLessThan(18000);
+  expect(reverse.meters).toBeLessThan(18000);
+  expect(JSON.stringify([vl, nl])).toBe(source);
+});
+
+it("past de gerichte koppeling bij 52 niet toe bij gewijzigde positie of bronaansluiting", () => {
+  const read = (name: string): Dataset =>
+    JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
+  const vl = read("netwerk-be-vlaanderen"),
+    nl = read("netwerk-nl-limburg");
+  const hasLink = (v: Dataset, n: Dataset) =>
+    combineRegionalNetworks(v, n).edges.some(
+      (edge) => edge.id === "connection:5422395:nl:2056791568",
+    );
+  expect(hasLink(vl, nl)).toBe(true);
+  const moved = structuredClone(nl);
+  moved.junctions.find((node) => node.id === "nl:2056791568")!.position = [5.732, 50.93];
+  expect(hasLink(vl, moved)).toBe(false);
+  expect(hasLink(vl, { ...nl, edges: nl.edges.filter((edge) => edge.id !== "nl:222747") })).toBe(
+    false,
+  );
+  expect(hasLink({ ...vl, edges: vl.edges.filter((edge) => edge.id !== "1453") }, nl)).toBe(false);
+  expect(
+    hasLink(vl, {
+      ...nl,
+      edges: nl.edges.map((edge) => (edge.id === "nl:222747" ? { ...edge, oneWay: true } : edge)),
+    }),
+  ).toBe(false);
+});
+
 it("keeps the distinct Maastricht 04–02 directions and connects Limburg to Vlaanderen", () => {
   const read = (name: string): Dataset =>
     JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));

@@ -22,7 +22,11 @@ De kaartlagen staan in deze volgorde:
 | OSM + Fietsnetwerk | Standaardkeuze; OSM met duidelijk zichtbare rode lijnen van het beschikbare officiële netwerk. |
 | CyclOSM | Fietsgerichte achtergrond met fietsinfrastructuur en reliëf. |
 
-Zoek op een plaatsnaam, knooppuntnummer of netwerknaam. Voor plaatsen zijn minstens twee letters en internet nodig. Hoofdletters maken geen verschil; ook kleinere gemeenten zoals Zutendaal worden opgezocht. Alle lokale knooppuntresultaten en alle ontvangen plaatsresultaten verschijnen in een scrollbare lijst, zonder extra zoekaanvragen. Bij gelijke knooppuntnummers staan de punten dichtst bij het huidige kaartcentrum bovenaan. Verschuif de kaart om in een andere regio te zoeken. Klik op een resultaat om de kaart daar te centreren; daarmee voeg je nog geen punt toe aan je route.
+Zoek op een plaatsnaam, knooppuntnummer, netwerknaam of toeristische plaats. Bij een exact knooppuntnummer staan knooppunten bovenaan. Elk knooppuntresultaat toont het nummer, “bij” de dichtstbijzijnde opgenomen plaats, het land en de hemelsbrede afstand. De plaatsnaam is geografische context, geen garantie over de gemeentegrens. De afstand en sortering gebruiken het laatste gekozen routepunt, anders je GPS-positie en anders het kaartmidden. De gebruikte referentie staat bij de afstand. Bevestigde bronvarianten en richtingspunten worden als één zoekresultaat getoond; afzonderlijke knooppunten met hetzelfde nummer blijven apart zichtbaar. Deze locatiecontext werkt offline.
+
+Bij aanwijzen met de muis of toetsenbordfocus in de zoeklijst wordt het knooppunt geel met een gele pulserende cirkel. De markering verdwijnt zodra de selectie wordt verlaten, de zoekopdracht wordt gewijzigd of gewist, of een resultaat wordt aangeklikt. Bij verminderde beweging blijft de cirkel stil. Klik op een resultaat om de kaart daar te centreren; daarmee voeg je nog geen punt toe aan je route.
+
+Toerisme doorzoekt vanaf twee tekens de naam, het type en het adres in de geladen gegevens van beide regio’s, ook wanneer de toerismelaag of een categorie uit staat. Deze lokale zoekactie vereist geen extra internetaanvraag. Er verschijnen maximaal twaalf toeristische resultaten, met exacte naamovereenkomsten eerst en daarna op nabijheid vanaf dezelfde referentiepositie. Klikken opent de details op de kaart. Voor online plaatsen zoeken zijn minstens twee letters en internet nodig. Hoofdletters maken geen verschil; ook kleinere gemeenten zoals Zutendaal worden opgezocht. De resultaten verschijnen samen in een scrollbare lijst.
 
 ## Een route plannen
 

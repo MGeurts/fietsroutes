@@ -63,6 +63,35 @@ function findSharedJunctions(vlaanderen: Dataset, other: Dataset): [string, stri
       }
     }
   }
+  // Confirmed border junction 52 at Uikhoven: the surveys end on opposite
+  // approaches, so there is no shared approach to match automatically.
+  // Keep this exception tied to the exact source nodes and incident routes.
+  const border52 = vlaanderen.junctions.find((node) => node.id === "5422395");
+  const other52 = other.junctions.find((node) => node.id === "nl:2056791568");
+  if (
+    border52?.number === "52" &&
+    other52?.number === "52" &&
+    distance(border52.position, [5.7316, 50.93]) < 5 &&
+    distance(other52.position, [5.7316103, 50.9300199]) < 5 &&
+    vlaanderen.edges.some(
+      (edge) =>
+        edge.id === "1453" && edge.from === "5432901" && edge.to === border52.id && !edge.oneWay,
+    ) &&
+    vlaanderen.edges.some(
+      (edge) =>
+        edge.id === "19472" && edge.from === "5427111" && edge.to === border52.id && !edge.oneWay,
+    ) &&
+    other.edges.some(
+      (edge) =>
+        edge.id === "nl:222747" &&
+        edge.from === "nl:42074673" &&
+        edge.to === other52.id &&
+        !edge.oneWay,
+    ) &&
+    !candidates.some(([from, to]) => from === border52.id && to === other52.id)
+  ) {
+    candidates.push([border52.id, other52.id]);
+  }
   const byVl = Map.groupBy(candidates, (pair) => pair[0]),
     byOther = Map.groupBy(candidates, (pair) => pair[1]);
   return candidates.filter(

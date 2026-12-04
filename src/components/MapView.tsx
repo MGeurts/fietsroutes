@@ -30,6 +30,7 @@ interface Props {
     position?: Position;
     route?: boolean;
     highlight?: boolean;
+    preview?: boolean;
     place?: TourismPlace;
     token: number;
   };
@@ -44,10 +45,10 @@ const viewport = (map: L.Map): Box => {
   const b = map.getBounds().pad(0.15);
   return { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() };
 };
-const icon = (number: string, role?: PointRole) =>
+const icon = (number: string, role?: PointRole, selected = false) =>
   L.divIcon({
     className: "junction-icon",
-    html: `<span class="${role ? `point-badge role-${role}` : "junction"}">${number.replace(/[^0-9]/g, "")}</span>`,
+    html: `<span class="${role ? `point-badge role-${role}` : "junction"}${selected ? " search-selected" : ""}">${number.replace(/[^0-9]/g, "")}</span>`,
     iconSize: [32, 32],
     iconAnchor: [16, 16],
   });
@@ -92,8 +93,8 @@ export function MapView({
     () => (route ? mapPointRoles(route) : new Map<string, PointRole>()),
     [route],
   );
-  const viewState = useRef({ roles, tileLayer });
-  viewState.current = { roles, tileLayer };
+  const viewState = useRef({ roles, tileLayer, focus });
+  viewState.current = { roles, tileLayer, focus };
   const refresh = useRef<() => void>(() => {});
   const index = useMemo(
     () =>
@@ -259,12 +260,15 @@ export function MapView({
     const map = mapRef.current!,
       renderer = L.canvas({ padding: 0.2, pane: "network-lines" });
     const visibleEdges = new Map<string, { layer: L.Polyline; emphasized: boolean }>();
-    const visibleNodes = new Map<string, { marker: L.Marker; role?: PointRole }>();
+    const visibleNodes = new Map<
+      string,
+      { marker: L.Marker; role?: PointRole; selected: boolean }
+    >();
     let frame = 0;
     const draw = () => {
       const box = viewport(map),
         zoom = map.getZoom(),
-        { roles, tileLayer } = viewState.current;
+        { roles, tileLayer, focus } = viewState.current;
       const emphasized = tileLayer === "network";
       const edges = zoom >= (emphasized ? 9 : 11) ? index.edges.query(box) : [];
       const edgeIds = new Set(edges.map((e) => e.id));
@@ -302,24 +306,32 @@ export function MapView({
         }
       for (const node of nodes) {
         const role = roles.get(node.id),
+          selected = Boolean(
+            focus.highlight &&
+              focus.preview &&
+              focus.position &&
+              node.position[0] === focus.position[0] &&
+              node.position[1] === focus.position[1],
+          ),
           title = `${role ? pointRoleLabels[role] : "Knooppunt"} ${node.number} · ${node.network}`,
           z = role ? (role === "automatic" ? 300 : 600) : 0;
         const item = visibleNodes.get(node.id);
         if (!item) {
           const marker = L.marker([node.position[1], node.position[0]], {
-            icon: icon(node.number!, role),
+            icon: icon(node.number!, role, selected),
             keyboard: true,
             title,
             zIndexOffset: z,
           });
           marker.on("click", () => callback.current(node.id));
           marker.addTo(map);
-          visibleNodes.set(node.id, { marker, role });
-        } else if (item.role !== role) {
-          item.marker.setIcon(icon(node.number!, role)).setZIndexOffset(z);
+          visibleNodes.set(node.id, { marker, role, selected });
+        } else if (item.role !== role || item.selected !== selected) {
+          item.marker.setIcon(icon(node.number!, role, selected)).setZIndexOffset(z);
           item.marker.options.title = title;
           item.marker.getElement()?.setAttribute("title", title);
           item.role = role;
+          item.selected = selected;
         }
       }
     };
@@ -341,7 +353,7 @@ export function MapView({
   }, [index]);
   useEffect(() => {
     refresh.current();
-  }, [roles, tileLayer]);
+  }, [roles, tileLayer, focus]);
   useEffect(() => {
     const group = L.layerGroup().addTo(mapRef.current!);
     for (const step of route?.steps ?? []) {
@@ -458,6 +470,7 @@ export function MapView({
     };
   }, [approach]);
   useEffect(() => {
+    if (focus.preview) return;
     if (focus.position) mapRef.current!.setView([focus.position[1], focus.position[0]], 14);
     else if (focus.route && route?.steps.length)
       mapRef.current!.fitBounds(
@@ -467,16 +480,16 @@ export function MapView({
   }, [focus]);
   useEffect(() => {
     if (!focus.highlight || !focus.position) return;
-    const circle = L.circleMarker([focus.position[1], focus.position[0]], {
-      radius: 30,
-      color: "#e76570",
-      weight: 2,
-      opacity: 0.7,
-      fillColor: "#f6a3ac",
-      fillOpacity: 0.28,
+    const circle = L.marker([focus.position[1], focus.position[0]], {
+      icon: L.divIcon({
+        className: "search-selection-icon",
+        html: `<span class="search-selection-pulse${focus.preview ? " search-selection-yellow" : ""}" aria-hidden="true"></span>`,
+        iconSize: [60, 60],
+        iconAnchor: [30, 30],
+      }),
       interactive: false,
     }).addTo(mapRef.current!);
-    const timer = window.setTimeout(() => circle.remove(), 4000);
+    const timer = focus.preview ? undefined : window.setTimeout(() => circle.remove(), 4000);
     return () => {
       window.clearTimeout(timer);
       circle.remove();

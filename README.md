@@ -70,7 +70,7 @@ Met Flock is geen afzonderlijk serverproces nodig om de gebouwde app te openen. 
 
 - Drie kaartkeuzes via een modal: **Standard (OSM)**, **OSM + Fietsnetwerk** (standaard) en **CyclOSM**.
 - Geolocatie bij opstart, een locatiepunt met nauwkeurigheidskring en een centreerknop boven de zoomselector. Het actuele zoomniveau staat in de selector; de kaartlagenknop staat eronder.
-- Plaatsen zoeken via Photon/OpenStreetMap, inclusief gemeenten en dorpen zoals Zutendaal. Knooppuntnummers en netwerknamen worden lokaal doorzocht.
+- Plaatsen zoeken via Photon/OpenStreetMap en lokaal zoeken op toerisme, knooppuntnummers en netwerknamen. Knooppunten tonen offline plaatscontext, land en hemelsbrede afstand vanaf het laatste routepunt, GPS of kaartmidden. Exacte nummermatches staan bovenaan; selectie in de zoeklijst markeert het punt tijdelijk geel met een pulserende cirkel.
 - Routes plannen via officiële aansluitingen, inclusief automatisch gekozen tussenpunten. De lijst toont alle genummerde bezoeken, met de fietsafstand en geschatte tijd tot het volgende punt.
 - Vaste markeringen voor Start, manuele en automatische tussenpunten en Einde, consistent op kaart, in de lijst en in de volledige knooppuntvolgorde.
 - **E-bike · 20 km/u** als standaard fietsprofiel. Ook stadsfiets, toerfiets en racefiets zijn beschikbaar voor de tijdsinschatting.
@@ -119,6 +119,17 @@ node scripts/export-logo.mjs
 De logo-export schrijft `public/logo.ico` (16–256 px), `public/logo.png` (512 × 512) en `public/logo.svg`. Het bestaande `public/icon.svg` blijft het favicon/PWA-icoon.
 
 `npm run data:netwerk-be-vlaanderen:refresh` vervangt alleen de lokale dataset. `npm run data:netwerk-be-vlaanderen` voert achtereenvolgens de refresh, tests en build inclusief ZIP uit. `package.json` gebruikt `^`-versiebereiken voor compatibele updates. `npm update` werkt afhankelijkheden binnen die bereiken bij en vernieuwt het lockbestand; `npm ci` installeert juist de vastgelegde versies uit het lockbestand. Updates worden dus niet tijdens het draaien van de app gedownload. `npm update` werkt alleen afhankelijkheden bij; voer daarna tests en een build uit. Geen van deze opdrachten uploadt automatisch naar Antagonist.
+
+## Licentie
+
+De eigen broncode en documentatie van dit project zijn beschikbaar onder de [MIT-licentie](LICENSE). Copyright (c) 2024–2026 Kreaweb.be.
+
+De MIT-licentie van dit project is niet van toepassing op externe datasets of afhankelijkheden. Hiervoor blijven de oorspronkelijke licenties en bronvermeldingsvoorwaarden gelden:
+
+- `public/data/netwerk-be-vlaanderen.json`: Toerisme Vlaanderen en de provinciale toeristische organisaties, [modellicentie voor gratis hergebruik](https://data.vlaanderen.be/doc/licentie/modellicentie-gratis-hergebruik/v1.0).
+- `public/data/netwerk-nl-limburg.json`, `public/data/toerisme-be-vlaanderen.json` en `public/data/toerisme-nl-limburg.json`: © OpenStreetMap-bijdragers, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Deze uit OpenStreetMap afgeleide datasets worden onder die licentie verspreid; zie ook de [bronvermeldingsvoorwaarden](https://www.openstreetmap.org/copyright).
+- `src/domain/searchTowns.json`: plaatsnamen en coördinaten uit [GeoNames cities1000](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De brongegevens zijn geografisch gefilterd en omgezet naar een compacte JSON-lijst.
+- Afhankelijkheden en daarin opgenomen onderdelen behouden hun eigen licenties. Raadpleeg de licentiebestanden van de betreffende pakketten; de gebruikte versies staan in `package-lock.json`.
 
 ## Bronvermelding
 

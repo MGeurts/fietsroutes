@@ -559,6 +559,13 @@ small {
   transform: scale(1.18);
   background: #e9ffe7;
 }
+.junction-icon .point-badge.search-selected,
+.junction-icon .junction.search-selected,
+.junction-icon .search-selected:hover {
+  background: #ffdf32;
+  color: #302900;
+  border-color: #ad8800;
+}
 .junction.chosen {
   color: #fff;
   background: #1265da;
@@ -756,6 +763,16 @@ small {
 .library-qr-action {
   grid-column: 1 / -1;
   justify-self: start;
+}
+@media (max-width: 550px) {
+  .library-actions {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+  .library-actions > button {
+    justify-self: stretch;
+    white-space: normal;
+  }
 }
 .library-list {
   margin-top: 14px;
@@ -2049,10 +2066,12 @@ small {
 .ride-tourism .tourism-pin {
   flex-shrink: 0;
 }
-.tourism-proximity-icon {
+.tourism-proximity-icon,
+.search-selection-icon {
   pointer-events: none;
 }
-.tourism-proximity-pulse {
+.tourism-proximity-pulse,
+.search-selection-pulse {
   display: block;
   width: 76px;
   height: 76px;
@@ -2060,6 +2079,15 @@ small {
   border-radius: 50%;
   background: #f6a3ac55;
   animation: tourism-proximity-pulse 3.5s ease-in-out infinite;
+}
+.search-selection-pulse {
+  width: 60px;
+  height: 60px;
+  box-sizing: border-box;
+}
+.search-selection-yellow {
+  border-color: #c49a00b3;
+  background: #ffdf3266;
 }
 @keyframes tourism-proximity-pulse {
   0%,
@@ -2073,7 +2101,8 @@ small {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tourism-proximity-pulse {
+  .tourism-proximity-pulse,
+  .search-selection-pulse {
     animation: none;
     opacity: 0.65;
   }
