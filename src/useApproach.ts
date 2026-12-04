@@ -9,6 +9,7 @@ export function useApproach(
   riding = false,
   progressMeters = 0,
   accuracy = 0,
+  enabled = true,
 ) {
   const [origin, setOrigin] = useState<Position | null>(null),
     [retry, setRetry] = useState(0);
@@ -39,7 +40,7 @@ export function useApproach(
     const set = (route: Approach | null, status: string) => {
       if (active) setState({ route, status, destination, origin });
     };
-    if (!origin || !destination || atStart || followingRoute) {
+    if (!enabled || !origin || !destination || atStart || followingRoute) {
       set(null, "");
       return;
     }
@@ -82,9 +83,13 @@ export function useApproach(
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [origin, destination, online, retry, atStart, followingRoute]);
+  }, [origin, destination, online, retry, atStart, followingRoute, enabled]);
   const current =
-    state.destination === destination && state.origin === origin && !atStart && !followingRoute;
+    enabled &&
+    state.destination === destination &&
+    state.origin === origin &&
+    !atStart &&
+    !followingRoute;
   return {
     route: current ? state.route : null,
     status: current ? state.status : "",

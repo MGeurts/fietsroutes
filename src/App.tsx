@@ -210,7 +210,16 @@ export default function App() {
   const route = routeResult.route;
   const valid = Boolean(route?.steps.length);
   const start = network?.nodes.get(stops[0])?.position ?? null;
-  const approach = useApproach(location, start, online, riding, progress?.meters ?? 0, accuracy);
+  const [approachEnabled, setApproachEnabled] = useState(true);
+  const approach = useApproach(
+    location,
+    start,
+    online,
+    riding,
+    progress?.meters ?? 0,
+    accuracy,
+    approachEnabled,
+  );
   const {
     pausePlace,
     setPausePlace,
@@ -1134,6 +1143,14 @@ export default function App() {
                 aria-haspopup="dialog"
               >
                 <Layers size={20} />
+              </button>
+              <button
+                aria-label="Aanlooproute naar startpunt"
+                title={approachEnabled ? "Aanlooproute uitschakelen" : "Aanlooproute inschakelen"}
+                aria-pressed={approachEnabled}
+                onClick={() => setApproachEnabled((value) => !value)}
+              >
+                <RouteIcon size={20} />
               </button>
             </div>
           </div>

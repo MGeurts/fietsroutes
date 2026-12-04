@@ -90,7 +90,9 @@ De standaardnaam bevat het startnummer, de gekozen windrichting en de berekende 
 
 ## Aanrijroute naar de Start
 
-Zodra je locatie en een startpunt bekend zijn, wordt een fietsaanrijroute via BRouter berekend. Die verschijnt als bruin gestippelde lijn, ook bij geopende routes uit de bibliotheek, GPX of deellinks. Een gewijzigd startpunt of minstens 50 meter verplaatsing veroorzaakt een nieuwe berekening. Binnen 25 meter van de start verdwijnt de aanrijlijn. Tijdens navigatie blijft de aanrijrouteberekening vervolgens uitgeschakeld, ook wanneer je verder van de start wegfietst. Dit gebeurt eveneens zodra de GPS-voortgang bevestigt dat je de route volgt. Na het stoppen van de navigatie kan bij plannen weer een aanrijroute worden berekend.
+Zodra je locatie en een startpunt bekend zijn en de aanlooproute is ingeschakeld, wordt een fietsaanrijroute via BRouter berekend. Die verschijnt als bruin gestippelde lijn, ook bij geopende routes uit de bibliotheek, GPX of deellinks. Een gewijzigd startpunt of minstens 50 meter verplaatsing veroorzaakt een nieuwe berekening. Binnen 25 meter van de start verdwijnt de aanrijlijn. Tijdens navigatie blijft de aanrijrouteberekening vervolgens uitgeschakeld, ook wanneer je verder van de start wegfietst. Dit gebeurt eveneens zodra de GPS-voortgang bevestigt dat je de route volgt. Na het stoppen van de navigatie kan bij plannen weer een aanrijroute worden berekend.
+
+De knop **Aanlooproute naar startpunt** onder de kaartlagenknop schakelt de fietsaanrijroute vanaf je huidige locatie naar de start in of uit. Groen betekent ingeschakeld (standaard). Uitschakelen verwijdert de lijn en stopt een lopende berekening; opnieuw inschakelen berekent de verbinding wanneer GPS, startpunt en internet beschikbaar zijn. Deze keuze geldt voor de huidige appsessie.
 
 Deze aanrijroute volgt fietsbare wegen uit OpenStreetMap en hoeft niet over het knooppuntennetwerk te lopen. Ze telt niet mee in de routeafstand, GPX-export of het strookje. Berekening vereist internet; je locatie en het startpunt worden naar BRouter gestuurd. Als berekening niet lukt, wordt geen rechte lijn als vervanging getoond.
 

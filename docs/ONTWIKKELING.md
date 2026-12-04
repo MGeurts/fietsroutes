@@ -278,3 +278,8 @@ De offline plaatsnamen in `src/domain/searchTowns.json` komen uit GeoNames citie
 
 
 De zoeklijst markeert alleen het aangewezen of met het toetsenbord geselecteerde resultaat geel, met een gele pulserende cirkel. Selectieverlies, een gewijzigde of gewiste zoekopdracht en aanklikken ruimen deze markering op. CSS respecteert prefers-reduced-motion. De expliciete regiokoppeling bij Uikhoven 52 verbindt Vlaamse bron-ID 5422395 en OSM-ID nl:2056791568, met controles op positie en incidenttrajecten. Dit verhelpt de ontbrekende grensverbinding; de onderzochte lussen via 17, Bunde 47 en Maastricht 04 zijn hiermee niet opgelost.
+
+
+### Aanlooproute schakelen
+
+De kaartknop Aanlooproute naar startpunt gebruikt aria-pressed en staat standaard aan. De voorkeur geldt voor de appsessie en maakt geen deel uit van bewaarde routes. useApproach ontvangt een enabled-vlag: uitschakelen verbergt onmiddellijk route en status, annuleert timers en een lopende aanvraag en voorkomt nieuwe aanvragen. Opnieuw inschakelen kan een passende gecachete verbinding hergebruiken. De bestaande voorwaarden voor GPS, startpunt, internet en bereikte routevoortgang blijven gelden. tests/approachToggle.test.tsx controleert uitschakelen, inschakelen en annuleren.
