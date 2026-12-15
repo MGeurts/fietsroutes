@@ -947,7 +947,35 @@ export default function App() {
           {!riding && (
             <>
               <div className="map-top">
-                <div className="search-box">
+                <div
+                  className="search-box"
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || !query) return;
+                    const input = event.currentTarget.querySelector("input");
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      setQuery("");
+                      setFocus({ token: Date.now() });
+                      input?.focus();
+                      return;
+                    }
+                    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                    const buttons = Array.from(
+                      event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                        ".search-results > button",
+                      ),
+                    );
+                    if (!buttons.length) return;
+                    const index = buttons.indexOf(event.target as HTMLButtonElement);
+                    if (index < 0 && event.target !== input) return;
+                    event.preventDefault();
+                    if (event.key === "ArrowDown")
+                      buttons[Math.min(index + 1, buttons.length - 1)].focus();
+                    else if (index > 0) buttons[index - 1].focus();
+                    else if (index === 0) input?.focus();
+                    else buttons.at(-1)?.focus();
+                  }}
+                >
                   <Search size={20} />
                   <input
                     aria-label="Zoek een plaats of knooppunt"

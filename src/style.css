@@ -774,6 +774,24 @@ small {
     white-space: normal;
   }
 }
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: #466454;
+  font-size: 0.85rem;
+}
+.library-filters button[aria-pressed="true"] {
+  background: #176b47;
+  color: white;
+}
+.library-more {
+  width: 100%;
+  margin-top: 12px;
+}
 .library-list {
   margin-top: 14px;
 }
@@ -802,7 +820,7 @@ small {
   white-space: nowrap;
 }
 .library-open small {
-  color: #7a8e80;
+  color: #52695a;
   margin-top: 6px;
   font-size: 0.75rem;
 }
@@ -1301,6 +1319,12 @@ small {
   background-image:
     linear-gradient(165deg, transparent 43%, #42956870 44%, #42956870 46%, transparent 47%),
     linear-gradient(15deg, transparent 47%, #d9ae6870 48%, #d9ae6870 50%, transparent 51%);
+}
+.layer-option.satellite {
+  background-color: #e0e8d5;
+  background-image:
+    linear-gradient(145deg, #466e4938 25%, transparent 26%, transparent 65%, #536e4838 66%),
+    linear-gradient(35deg, transparent 40%, #af9a734d 41%, #af9a734d 55%, transparent 56%);
 }
 .layer-option[aria-pressed="true"] {
   border-color: #258553;

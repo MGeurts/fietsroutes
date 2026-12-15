@@ -22,7 +22,7 @@ export function validateDraft(value: unknown): RouteDraft {
     !d.stops.every((s) => typeof s === "string" && junctionIdPattern.test(s)) ||
     !(d.activeId === null || typeof d.activeId === "string") ||
     ![15, 18, 20, 25].includes(d.speed!) ||
-    !["osm", "network", "tourism", "cycle"].includes(d.tileLayer!)
+    !["osm", "network", "tourism", "cycle", "satellite"].includes(d.tileLayer!)
   )
     throw Error("De werkroute kan niet worden gelezen.");
   if (d.tourismEnabled !== undefined && typeof d.tourismEnabled !== "boolean")

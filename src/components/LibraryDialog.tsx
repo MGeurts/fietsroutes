@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { normalizeSearch } from "../domain/places";
+import { useMemo, useState } from "react";
 import { Bike, Zap, Star, FolderOpen, Check, Trash2, Upload, Download, QrCode } from "lucide-react";
 import { QrRouteImport } from "./QrRouteImport";
 import type { SharedRouteInput } from "../domain/sharing";
@@ -7,6 +8,7 @@ import { downloadFile } from "../domain/gpx";
 import type { SavedRoute } from "../domain/storage";
 import type { Network } from "../domain/network";
 import { LibraryRoutePreview } from "./LibraryRoutePreview";
+const batchSize = 8;
 interface Props {
   network: Network | null;
   library: SavedRoute[];
@@ -31,6 +33,22 @@ export function LibraryDialog({
 }: Props) {
   const [libraryQuery, setLibraryQuery] = useState("");
   const [qrImport, setQrImport] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [limit, setLimit] = useState(batchSize);
+  const query = normalizeSearch(libraryQuery);
+  const matches = useMemo(
+    () =>
+      library
+        .filter(
+          (r) =>
+            (!favoritesOnly || r.favorite) && (!query || normalizeSearch(r.name).includes(query)),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.favorite) - Number(a.favorite) || b.updatedAt.localeCompare(a.updatedAt),
+        ),
+    [library, query, favoritesOnly],
+  );
   if (qrImport) return <QrRouteImport onImport={onImportQr} onClose={() => setQrImport(false)} />;
   return (
     <Modal title="Mijn routes" close={onClose}>
@@ -39,13 +57,51 @@ export function LibraryDialog({
         <br />
         Gebruik een backup om ze over te zetten.
       </p>
-      <input
-        className="name-input"
-        placeholder="Zoek in je routes"
-        aria-label="Zoek in je routes"
-        value={libraryQuery}
-        onChange={(e) => setLibraryQuery(e.target.value)}
-      />
+      {library.length > 0 && (
+        <>
+          <input
+            type="search"
+            className="name-input"
+            placeholder="Zoek in je routes"
+            aria-label="Zoek in je routes"
+            value={libraryQuery}
+            onChange={(e) => {
+              setLibraryQuery(e.target.value);
+              setLimit(batchSize);
+            }}
+          />
+          <div className="library-filters">
+            <button
+              aria-pressed={favoritesOnly}
+              onClick={() => {
+                setFavoritesOnly(!favoritesOnly);
+                setLimit(batchSize);
+              }}
+            >
+              <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} /> Favorieten
+            </button>
+            <span role="status">
+              {matches.length} van {library.length} routes
+            </span>
+          </div>
+          {!matches.length && (
+            <div className="empty-route">
+              <p>
+                {favoritesOnly && !query ? "Je hebt nog geen favorieten." : "Geen routes gevonden."}
+              </p>
+              <button
+                onClick={() => {
+                  setLibraryQuery("");
+                  setFavoritesOnly(false);
+                  setLimit(batchSize);
+                }}
+              >
+                Alle routes tonen
+              </button>
+            </div>
+          )}
+        </>
+      )}
       <div className="library-list">
         {library.length === 0 && (
           <div className="empty-route">
@@ -54,79 +110,79 @@ export function LibraryDialog({
             <p>Plan een tocht en kies Bewaren.</p>
           </div>
         )}
-        {library
-          .filter((r) => r.name.toLowerCase().includes(libraryQuery.toLowerCase()))
-          .sort(
-            (a, b) =>
-              Number(b.favorite) - Number(a.favorite) || b.updatedAt.localeCompare(a.updatedAt),
-          )
-          .map((r) => (
-            <div className={`library-item ${r.id === activeId ? "is-active" : ""}`} key={r.id}>
-              <button
-                aria-label={r.favorite ? "Favoriet verwijderen" : "Favoriet maken"}
-                onClick={() =>
-                  onPersist(
-                    library.map((item) =>
-                      item.id === r.id ? { ...item, favorite: !item.favorite } : item,
-                    ),
-                  )
-                }
+        {matches.slice(0, limit).map((r) => (
+          <div className={`library-item ${r.id === activeId ? "is-active" : ""}`} key={r.id}>
+            <button
+              aria-label={"Favoriet voor " + r.name}
+              aria-pressed={r.favorite}
+              onClick={() =>
+                onPersist(
+                  library.map((item) =>
+                    item.id === r.id ? { ...item, favorite: !item.favorite } : item,
+                  ),
+                )
+              }
+            >
+              <Star size={20} fill={r.favorite ? "#f4bd42" : "none"} />
+            </button>
+            <button className="library-open" onClick={() => onOpen(r)}>
+              <strong>{r.name}</strong>
+              <LibraryRoutePreview route={r} network={network} />
+              <span
+                className="library-bike-profile"
+                title={`Bewaard met ${r.speed === undefined ? "standaardprofiel: " : ""}${({ 15: "Stadsfiets", 18: "Toerfiets", 20: "E-bike", 25: "Racefiets" } as Record<number, string>)[r.speed ?? 20]} · ${r.speed ?? 20} km/u`}
               >
-                <Star size={20} fill={r.favorite ? "#f4bd42" : "none"} />
-              </button>
-              <button className="library-open" onClick={() => onOpen(r)}>
-                <strong>{r.name}</strong>
-                <LibraryRoutePreview route={r} network={network} />
-                <span
-                  className="library-bike-profile"
-                  title={`Bewaard met ${r.speed === undefined ? "standaardprofiel: " : ""}${({ 15: "Stadsfiets", 18: "Toerfiets", 20: "E-bike", 25: "Racefiets" } as Record<number, string>)[r.speed ?? 20]} · ${r.speed ?? 20} km/u`}
-                >
-                  <span className="library-bike-icon" aria-hidden="true">
-                    <Bike size={18} />
-                    {(r.speed ?? 20) === 20 && <Zap size={10} />}
-                  </span>
-                  {
-                    (
-                      {
-                        15: "Stadsfiets",
-                        18: "Toerfiets",
-                        20: "E-bike",
-                        25: "Racefiets",
-                      } as Record<number, string>
-                    )[r.speed ?? 20]
-                  }
+                <span className="library-bike-icon" aria-hidden="true">
+                  <Bike size={18} />
+                  {(r.speed ?? 20) === 20 && <Zap size={10} />}
                 </span>
-                {r.id === activeId && (
-                  <span className="library-active-label">
-                    <Check size={12} aria-hidden="true" />
-                    Geopend
-                  </span>
-                )}
-                <small>{r.stops.length} gekozen knooppunten</small>
-                <small>
-                  {new Date(r.updatedAt).toLocaleString("nl-BE", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: false,
-                  })}
-                </small>
-              </button>
-              <button
-                aria-label={`Route ${r.name} verwijderen`}
-                onClick={() => {
-                  if (window.confirm(`“${r.name}” verwijderen uit de bibliotheek?`)) {
-                    if (onPersist(library.filter((item) => item.id !== r.id)) && activeId === r.id)
-                      onDeactivate();
-                  }
-                }}
-              >
-                <Trash2 size={18} />
-              </button>
-            </div>
-          ))}
+                {
+                  (
+                    {
+                      15: "Stadsfiets",
+                      18: "Toerfiets",
+                      20: "E-bike",
+                      25: "Racefiets",
+                    } as Record<number, string>
+                  )[r.speed ?? 20]
+                }
+              </span>
+              {r.id === activeId && (
+                <span className="library-active-label">
+                  <Check size={12} aria-hidden="true" />
+                  Geopend
+                </span>
+              )}
+              <small>{r.stops.length} gekozen knooppunten</small>
+              <small>
+                {new Date(r.updatedAt).toLocaleString("nl-BE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                })}
+              </small>
+            </button>
+            <button
+              aria-label={`Route ${r.name} verwijderen`}
+              onClick={() => {
+                if (window.confirm(`“${r.name}” verwijderen uit de bibliotheek?`)) {
+                  if (onPersist(library.filter((item) => item.id !== r.id)) && activeId === r.id)
+                    onDeactivate();
+                }
+              }}
+            >
+              <Trash2 size={18} />
+            </button>
+          </div>
+        ))}
+        {matches.length > limit && (
+          <button className="library-more" onClick={() => setLimit(limit + batchSize)}>
+            Meer routes tonen ({matches.length - limit} resterend)
+          </button>
+        )}
       </div>
       <div className="modal-actions library-actions">
         <button onClick={() => onImport()}>

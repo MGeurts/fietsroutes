@@ -29,6 +29,7 @@ vi.mock("leaflet", () => {
       setRadius: vi.fn(() => item),
       getElement: () => ({ setAttribute: vi.fn() }),
       on: vi.fn(() => item),
+      off: vi.fn(() => item),
     };
     return item;
   };

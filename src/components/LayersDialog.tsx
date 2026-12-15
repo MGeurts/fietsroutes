@@ -32,6 +32,12 @@ export function LayersDialog({
             badge: "Fietskaart",
             description: "Fietsgerichte kaart met fietsinfrastructuur en reliëf.",
           },
+          {
+            id: "satellite",
+            title: "Satelliet",
+            badge: "Luchtbeelden",
+            description: "Satelliet- en luchtbeelden van Esri met fietsknooppunten en je route.",
+          },
         ].map((layer) => (
           <button
             key={layer.id}

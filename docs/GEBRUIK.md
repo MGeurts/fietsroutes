@@ -21,6 +21,9 @@ De kaartlagen staan in deze volgorde:
 | Standard (OSM) | De gewone OpenStreetMap-achtergrond. |
 | OSM + Fietsnetwerk | Standaardkeuze; OSM met duidelijk zichtbare rode lijnen van het beschikbare officiële netwerk. |
 | CyclOSM | Fietsgerichte achtergrond met fietsinfrastructuur en reliëf. |
+| Satelliet | Satelliet- en luchtbeelden van Esri met knooppunten en je route. |
+
+Gebruik de pijltjestoetsen omhoog en omlaag om zoekresultaten op de kaart te bekijken. Druk op Enter om te kiezen of op Escape om de zoekopdracht te wissen.
 
 Zoek op een plaatsnaam, knooppuntnummer, netwerknaam of toeristische plaats. Bij een exact knooppuntnummer staan knooppunten bovenaan. Elk knooppuntresultaat toont het nummer, “bij” de dichtstbijzijnde opgenomen plaats, het land en de hemelsbrede afstand. De plaatsnaam is geografische context, geen garantie over de gemeentegrens. De afstand en sortering gebruiken het laatste gekozen routepunt, anders je GPS-positie en anders het kaartmidden. De gebruikte referentie staat bij de afstand. Bevestigde bronvarianten en richtingspunten worden als één zoekresultaat getoond; afzonderlijke knooppunten met hetzelfde nummer blijven apart zichtbaar. Deze locatiecontext werkt offline.
 
@@ -100,7 +103,7 @@ Deze aanrijroute volgt fietsbare wegen uit OpenStreetMap en hoeft niet over het 
 
 Iedere bewaarde route toont de berekende afstand en de geschatte fietstijd op basis van het bewaarde fietsprofiel (zonder pauzetijd). Een kleine kaartvoorvertoning toont het traject in blauw, omliggende fietspaden en het startpunt in groen en eindpunt in rood. Deze voorvertoning gebruikt het geladen knooppuntennetwerk en vereist geen extra kaartdownloads. Als een route niet meer berekend kan worden, verschijnt ‘Routegegevens niet beschikbaar’.
 
-Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- en eindpunt bestaat, kun je naast de naam **Suggestie** kiezen. Dit vervangt de naam door bijvoorbeeld `534 - Naar 64 - 25,3 km` of `534 - Rondrit - 32,2 km`. De suggestie gebruikt de actuele afstand en voegt geen externe zoekaanvragen toe. Je kunt de naam nadien zelf aanpassen. Tijdens navigatie is de knop uitgeschakeld. Open de bibliotheek via **Mijn routes**. Daar kun je zoeken, favorieten instellen, routes openen en routes verwijderen. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
+Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- en eindpunt bestaat, kun je naast de naam **Suggestie** kiezen. Dit vervangt de naam door bijvoorbeeld `534 - Naar 64 - 25,3 km` of `534 - Rondrit - 32,2 km`. De suggestie gebruikt de actuele afstand en voegt geen externe zoekaanvragen toe. Je kunt de naam nadien zelf aanpassen. Tijdens navigatie is de knop uitgeschakeld. Open de bibliotheek via **Mijn routes**. Zoek op routenaam, ook zonder accenten. Markeer routes met de ster en kies **Favorieten** om alleen die routes te zien. Je kunt beide filters combineren. De lijst toont eerst acht routes. Kies **Meer routes tonen** om verder te bladeren. De backup bevat steeds de volledige bibliotheek. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
 
 Na het openen van een bewaarde route verandert Bewaren in **Bijwerken**. Daarmee overschrijf je die route. **Als nieuwe kopie bewaren** maakt een aparte route met een volgnummer: `(kopie 1)`, `(kopie 2)`, enzovoort. Ook bij een kopie van een kopie loopt de nummering door. De nieuwe kopie wordt daarna de actieve route. Bestaande gelijknamige routes worden niet achteraf hernoemd.
 

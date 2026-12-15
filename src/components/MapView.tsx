@@ -6,11 +6,12 @@ import "leaflet/dist/leaflet.css";
 import type { Network, PlannedRoute, Position } from "../domain/network";
 import type { Approach } from "../domain/approach";
 import { mapPointRoles, pointRoleLabels, type PointRole } from "../domain/pointRoles";
-import { SpatialGrid, lineBox, pointBox, type Box } from "../domain/spatialIndex";
+import { SpatialGrid, edgeIndex, pointBox, type Box } from "../domain/spatialIndex";
 import { type TourismSnapshot, type TourismPlace } from "../domain/tourism";
 import type { RouteViewpoint } from "../domain/routeViewpoints";
 import { routeViewpoints } from "../domain/routeViewpoints";
 import { addTourismLayer, tourismPopup } from "./tourismLayer";
+import { retryFailedTiles } from "./tileRetry";
 
 interface Props {
   tourismCategories?: string[];
@@ -100,9 +101,7 @@ export function MapView({
     () =>
       network
         ? {
-            edges: new SpatialGrid(
-              network.data.edges.map((edge) => ({ value: edge, box: lineBox(edge.coordinates) })),
-            ),
+            edges: edgeIndex(network.data.edges),
             nodes: new SpatialGrid(
               [...network.nodes.values()]
                 .filter((n) => n.number && network.adjacency.has(n.id))
@@ -189,17 +188,25 @@ export function MapView({
   useEffect(() => {
     const map = mapRef.current!;
     const layer = L.tileLayer(
-      tileLayer === "cycle"
-        ? "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png"
-        : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      tileLayer === "satellite"
+        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        : tileLayer === "cycle"
+          ? "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png"
+          : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
         maxZoom: 19,
+        // Avoid requests for intermediate zoom levels while fitting a route.
+        ...(tileLayer === "satellite" ? { updateWhenIdle: true, updateWhenZooming: false } : {}),
         attribution:
-          '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>' +
-          (tileLayer === "cycle" ? ' · <a href="https://www.cyclosm.org/">CyclOSM</a>' : ""),
+          tileLayer === "satellite"
+            ? '<a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener noreferrer">Esri World Imagery</a> · Esri, Maxar, Earthstar Geographics, GIS User Community'
+            : '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>' +
+              (tileLayer === "cycle" ? ' · <a href="https://www.cyclosm.org/">CyclOSM</a>' : ""),
       },
     ).addTo(map);
+    const stopRetries = tileLayer === "satellite" ? retryFailedTiles(layer) : undefined;
     return () => {
+      stopRetries?.();
       layer.remove();
     };
   }, [tileLayer]);

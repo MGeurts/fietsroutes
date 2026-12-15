@@ -1,3 +1,4 @@
+import { edgeIndex } from "../domain/spatialIndex";
 import { useMemo } from "react";
 import { planRoute, type Network, type Position } from "../domain/network";
 import { withPauses } from "../domain/pauseStops";
@@ -44,7 +45,8 @@ export function LibraryRoutePreview({
                 .join(",")}`,
           )
           .join(" ");
-      const context = network.data.edges
+      const context = edgeIndex(network.data.edges)
+        .query({ west, east, south, north })
         .filter((edge) =>
           edge.coordinates.some(
             ([lon, lat]) => lon >= west && lon <= east && lat >= south && lat <= north,

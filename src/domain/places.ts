@@ -1,4 +1,4 @@
-import { distance, type Network, type Position } from "./network";
+import { distance, type Junction, type Network, type Position } from "./network";
 import type { TourismPlace } from "./tourism";
 import towns from "./searchTowns.json";
 
@@ -9,6 +9,13 @@ export interface PlaceResult {
   position: Position;
   place?: TourismPlace;
 }
+const tourismText = new WeakMap<TourismPlace, { name: string; text: string }>();
+const nearbyTown = new WeakMap<Junction, string>();
+const kmFormat = new Intl.NumberFormat("nl-BE", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 export function searchTourism(
   places: TourismPlace[],
   query: string,
@@ -17,21 +24,29 @@ export function searchTourism(
   const q = normalizeSearch(query);
   if (q.length < 2) return [];
   const terms = q.split(" ");
-  return places
-    .filter((place) => {
-      const text = normalizeSearch([place.name, place.kind, place.address ?? ""].join(" "));
-      return terms.every((term) => text.includes(term));
-    })
-    .sort(
-      (a, b) =>
-        Number(normalizeSearch(b.name) === q) - Number(normalizeSearch(a.name) === q) ||
-        Number(normalizeSearch(b.name).startsWith(q)) -
-          Number(normalizeSearch(a.name).startsWith(q)) ||
-        distance(origin, a.position) - distance(origin, b.position) ||
-        a.id.localeCompare(b.id),
-    )
+  const matches = [];
+  for (const place of places) {
+    let entry = tourismText.get(place);
+    if (!entry) {
+      entry = {
+        name: normalizeSearch(place.name),
+        text: normalizeSearch([place.name, place.kind, place.address ?? ""].join(" ")),
+      };
+      tourismText.set(place, entry);
+    }
+    const { name, text } = entry;
+    if (terms.every((term) => text.includes(term))) {
+      matches.push({
+        place,
+        rank: name === q ? 0 : name.startsWith(q) ? 1 : 2,
+        meters: distance(origin, place.position),
+      });
+    }
+  }
+  return matches
+    .sort((a, b) => a.rank - b.rank || a.meters - b.meters || a.place.id.localeCompare(b.place.id))
     .slice(0, 12)
-    .map((place) => ({
+    .map(({ place }) => ({
       key: `tourism:${place.id}`,
       label: place.name,
       sub: [place.kind, place.address].filter(Boolean).join(" · "),
@@ -141,19 +156,22 @@ export function searchJunctions(
 ): PlaceResult[] {
   const q = normalizeSearch(query);
   if (!q) return [];
+  const names = new Map<string, string>();
   const candidates = [...network.nodes.values()]
-    .filter(
-      (n) =>
-        n.number &&
-        network.adjacency.has(n.id) &&
-        (n.number === q || normalizeSearch(n.network ?? "").includes(q)),
-    )
+    .filter((n) => {
+      if (!n.number || !network.adjacency.has(n.id)) return false;
+      if (n.number === q) return true;
+      const name = n.network ?? "";
+      if (!names.has(name)) names.set(name, normalizeSearch(name));
+      return names.get(name)!.includes(q);
+    })
     .sort(
       (a, b) =>
         Number(b.number === q) - Number(a.number === q) ||
         distance(origin, a.position) - distance(origin, b.position) ||
         a.id.localeCompare(b.id),
     );
+  if (!candidates.length) return [];
   const parent = new Map(candidates.map((n) => [n.id, n.id]));
   const root = (id: string): string => {
     const next = parent.get(id)!;
@@ -192,24 +210,24 @@ export function searchJunctions(
     })
     .map((n) => {
       const country = n.id.startsWith("nl:") ? "NL" : "BE";
-      const town = towns
-        .filter((t) => t.country === country)
-        .reduce<(typeof towns)[number] | undefined>(
-          (best, t) =>
-            !best ||
-            distance(n.position, t.position as Position) <
-              distance(n.position, best.position as Position)
-              ? t
-              : best,
-          undefined,
-        );
-      const km = (distance(origin, n.position) / 1000).toLocaleString("nl-BE", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      });
+      let town = nearbyTown.get(n);
+      if (town === undefined) {
+        let best = Infinity;
+        town = "";
+        for (const t of towns) {
+          if (t.country !== country) continue;
+          const meters = distance(n.position, t.position as Position);
+          if (meters < best) {
+            best = meters;
+            town = t.name;
+          }
+        }
+        nearbyTown.set(n, town);
+      }
+      const km = kmFormat.format(distance(origin, n.position) / 1000);
       return {
         key: n.id,
-        label: "Knooppunt " + n.number + (town ? ` · bij ${town.name}` : ""),
+        label: "Knooppunt " + n.number + (town ? ` · bij ${town}` : ""),
         sub: `${country === "NL" ? "Nederland" : "België"} · ${km} km hemelsbreed vanaf ${reference}`,
         position: n.position,
       };

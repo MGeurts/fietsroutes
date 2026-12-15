@@ -1,3 +1,4 @@
+import type { Edge } from "./network";
 export interface Box {
   west: number;
   south: number;
@@ -68,4 +69,14 @@ export class SpatialGrid<T> {
         }
     return values;
   }
+}
+
+const edgeIndexes = new WeakMap<Edge[], SpatialGrid<Edge>>();
+export function edgeIndex(edges: Edge[]) {
+  let index = edgeIndexes.get(edges);
+  if (!index) {
+    index = new SpatialGrid(edges.map((value) => ({ value, box: lineBox(value.coordinates) })));
+    edgeIndexes.set(edges, index);
+  }
+  return index;
 }

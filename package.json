@@ -1,7 +1,7 @@
 {
   "name": "fietsroutes-vlaanderen",
   "private": true,
-  "version": "1.5.4",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -26,30 +26,30 @@
     "data:toerisme": "npm run data:toerisme-be-vlaanderen && npm run data:toerisme-nl-limburg && npm run check"
   },
   "overrides": {
-    "glob": "^15.0.0",
-    "minimatch": "^11.0.10"
+    "glob": "^15.0.5",
+    "minimatch": "^11.0.13"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
     "leaflet-rotate": "^0.6.2",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.92.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "jsqr": "^1.4.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@types/leaflet": "^1.9.23",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "fflate": "^0.8.3",
-    "jsdom": "^31.0.1",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-core": "^7.4.1",
