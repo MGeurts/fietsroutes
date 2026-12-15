@@ -69,7 +69,7 @@ npm test
 npm run build
 ```
 
-Het resultaat staat in `public/data/netwerk-be-vlaanderen.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 30 november 2026 bevat 5.154 punten, waarvan 5.003 genummerd, en 7.666 bruikbare trajecten, waarvan 81 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten.
+Het resultaat staat in `public/data/netwerk-be-vlaanderen.json`, met ophaaldatum, bronvermelding en kwaliteitsrapport. De snapshot van 15 december 2026 bevat 5.158 punten, waarvan 5.003 genummerd, en 7.673 bruikbare trajecten, waarvan 81 éénrichtingstrajecten. De bronrecords bevatten tevens ongenummerde aansluitpunten. In de app verhoogt de lokale afslag bij knooppunt 252 het aantal trajecten tot 7.674, waarvan 82 in een enkele richting.
 
 De topologie volgt `geoid`, `begin_geoid` en `end_geoid`. Gedeelde bronidentiteiten worden alleen samengevoegd bij consistente nummers en posities. Identieke nummers of nabije coördinaten zijn op zichzelf nooit een aansluiting. Trajectgeometrie wordt georiënteerd en tegen de uiteinden gecontroleerd; ontbrekende geometrie wordt niet door rechte lijnen vervangen.
 
@@ -169,7 +169,7 @@ De normalisator in scripts/normalize-edge.mjs zet hiervoor oneWay: true. Een onb
 
 De rondritcache bewaart heen- en terugpaden afzonderlijk. Omkeren, openen van bewaarde routes, GPX en deellinks berekenen opnieuw over het gerichte netwerk; een terugweg kan anders, langer of onmogelijk zijn. Een onmogelijke bewerking vervangt de bestaande werkroute niet.
 
-De bestaande broncache is opnieuw verwerkt op 23 november 2026, zonder nieuwe WFS-download. fetchedAt bewaart de oorspronkelijke ophaaltijd; processedAt vermeldt het moment van normaliseren. --cached bewaart de ophaaltijd voortaan ook in de broncache. De publiceerbare snapshot bevat 7.655 trajecten en 85 uitgesloten brontrajecten.
+Bij verwerking met `--cached` bewaart `fetchedAt` de oorspronkelijke ophaaltijd. Het veld `processedAt` vermeldt wanneer de gegevens opnieuw zijn verwerkt.
 
 ## Route delen met QR-code
 
@@ -221,11 +221,11 @@ De importer gebruikt tourism-import-core.mjs voor acht gebieden, atomair schrijv
 
 De app laadt netwerk-be-vlaanderen.json en netwerk-nl-limburg.json. regionalNetwork.ts koppelt gelijk genummerde punten binnen 15 meter als drie meetpunten op een gedeelde aanrijgeometrie overeenkomen. Bij een bestaande koppeling worden nabijgelegen richtingspunten uit dezelfde OSM-trajectrelatie binnen 40 meter eveneens aangesloten. De oorspronkelijke rijrichtingen blijven behouden.
 
-Bij grenspunt 52 in Uikhoven sluiten de bronnen van tegenoverliggende kanten aan en ontbreekt gedeelde aanrijgeometrie. Een gerichte koppeling verbindt Vlaams bronpunt `5422395` met OSM-punt `nl:2056791568`, zodat 53–36 via 52–17 loopt. Deze uitzondering vereist nummer 52, bronposities binnen 5 meter van de vastgelegde locaties en de ongewijzigde tweerichtingsaansluitingen 1453, 19472 en nl:222747. Bij gewijzigde brondata vervalt de uitzondering; algemene nabijheidsregels worden niet verruimd. De originele snapshots blijven intact. Regressietests controleren beide rijrichtingen en het vervallen van de koppeling bij gewijzigde positie, aansluitingen of rijrichting.
+Bij grenspunt 52 in Uikhoven sluiten de bronnen van tegenoverliggende kanten aan en ontbreekt gedeelde aanrijgeometrie. Een gerichte koppeling verbindt Vlaams bronpunt `5422395` met OSM-punt `nl:2056791568`, zodat 53–36 via 52–17 loopt. Deze uitzondering vereist nummer 52, bronposities binnen 5 meter van de vastgelegde locaties en unieke tweerichtingsverbindingen van 5432901 en 5427111 naar 5422395 en de Nederlandse verbinding nl:222747. Vlaamse objectnummers kunnen per export veranderen. Bij ontbrekende of dubbelzinnige Vlaamse aansluitingen vervalt de uitzondering; algemene nabijheidsregels worden niet verruimd. De originele snapshots blijven intact. Regressietests controleren beide rijrichtingen en het vervallen van de koppeling bij gewijzigde positie, aansluitingen of rijrichting.
 
 reverseRoute.ts behoudt de bezochte knooppunten als ankers en kiest via dynamisch programmeren de kortste toegestane verbinding over bijbehorende richtingspunten. Nabije gelijk genummerde punten binnen 40 meter en korte bestaande verbindingen tussen hetzelfde knooppuntnummer worden als alternatieven behandeld. Opeenvolgende bronvermeldingen van hetzelfde knooppunt worden samengenomen; een gesloten route blijft gesloten. Ongedaan maken herstelt de oorspronkelijke keuze.
 
-De Limburg-import downloadt een volledige Overpass-export of verwerkt een lokaal bestand/--cached. Een daling van meer dan 30% in trajecten of knooppunten wordt vóór vervanging geweigerd. Tests omvatten Maastricht 03–11, beide rijrichtingen, gesloten routes, bronkoppelingen en behoud van de bestaande snapshot bij onvolledige imports.
+De Limburg-import downloadt een volledige Overpass-export of verwerkt een lokaal bestand of `--cached`. De import controleert `osm3s.timestamp_osm_base` vóór vervanging van de cache en het netwerk. Een ontbrekende, ongeldige of oudere brondatum en een daling van meer dan 30% in trajecten of knooppunten blokkeren de import. Tests omvatten Maastricht 03–11, beide rijrichtingen, gesloten routes, bronkoppelingen en behoud van de bestaande snapshot bij onvolledige of verouderde imports.
 
 ## Codekwaliteit en verantwoordelijkheden
 
@@ -251,7 +251,7 @@ De rondritcontrole bewaart ook de afgelegde afstand binnen opeenvolgende bronpun
 
 ### Gerichte lokale aansluiting bij 252
 
-`networkCorrections.ts` voegt uitsluitend in het afgeleide appnetwerk de aansluiting `local:252:right-turn` van bronpunt 5429160 naar 5433031 toe. De gebruiker heeft de rechtstreekse afslag bevestigd: komende van 251 kan de fietser rechtsaf naar de Graafgracht richting 62. In de omgekeerde richting blijven brontrajecten 4990 en 14198 via het noordelijke punt 5434665 verplicht. Deze noodzakelijke oversteek wordt niet als ongewenste uitstulping afgewezen door de rondritcontrole.
+`networkCorrections.ts` voegt uitsluitend in het afgeleide appnetwerk de aansluiting `local:252:right-turn` van bronpunt 5429160 naar 5433031 toe. De gebruiker heeft de rechtstreekse afslag bevestigd: komende van 251 kan de fietser rechtsaf naar de Graafgracht richting 62. In de omgekeerde richting blijven de verbindingen van 5433031 via het noordelijke punt 5434665 naar 5429160 verplicht. Deze noodzakelijke oversteek wordt niet als ongewenste uitstulping afgewezen door de rondritcontrole.
 
 Dit is een expliciete lokale correctie, geen algemene regel voor gelijk genummerde punten. De originele download blijft intact. De correctie is idempotent en controleert nummers, posities (maximaal 5 meter afwijking), brontrajecten en rijrichtingen; bij gewijzigde brondata wordt ze niet toegepast. De toegepaste aansluiting telt als één extra eenrichtingstraject in het afgeleide netwerk. Tests controleren 251–62 in beide richtingen, bronbehoud en uitschakeling bij gewijzigde aansluitingen.
 

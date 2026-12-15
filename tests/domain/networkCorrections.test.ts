@@ -14,14 +14,9 @@ it("neemt rechtsaf van 251 naar 62 en behoudt de verplichte oversteek in de teru
     network = createNetwork(corrected);
   const outward = planRoute(network, ["5431851", "5435161"]);
   const returning = planRoute(network, ["5435161", "5431851"]);
-  expect(outward.steps.map((step) => step.edge.id)).toEqual([
-    "25456",
-    "local:252:right-turn",
-    "17233",
-  ]);
-  expect(outward.junctions).not.toContain("5434665");
-  expect(returning.steps.map((step) => step.edge.id)).toEqual(["17233", "4990", "14198", "25456"]);
-  expect(returning.junctions).toContain("5434665");
+  expect(outward.junctions).toEqual(["5431851", "5429160", "5433031", "5435161"]);
+  expect(outward.steps[1].edge.id).toBe("local:252:right-turn");
+  expect(returning.junctions).toEqual(["5435161", "5433031", "5434665", "5429160", "5431851"]);
   expect(returning.steps.some((step) => step.edge.id === "local:252:right-turn")).toBe(false);
   expect(returning.meters - outward.meters).toBeGreaterThan(80);
   expect(hasExtraLoops(network, outward)).toBe(false);
@@ -39,11 +34,22 @@ it("schakelt de correctie uit wanneer bronpunten of aansluitingen veranderen", (
   const moved = structuredClone(source);
   moved.junctions.find((node) => node.id === "5429160")!.position[0] += 0.001;
   expect(applyNetworkCorrections(moved)).toBe(moved);
-  const missing = { ...source, edges: source.edges.filter((edge) => edge.id !== "4990") };
+  const crossing = source.edges.find((e) => e.from === "5433031" && e.to === "5434665")!;
+  const missing = { ...source, edges: source.edges.filter((edge) => edge !== crossing) };
+  const duplicate = { ...source, edges: [...source.edges, { ...crossing, id: "extra" }] };
+  expect(applyNetworkCorrections(duplicate)).toBe(duplicate);
+  const directed = { ...source, edges: [...missing.edges, { ...crossing, oneWay: true }] };
+  expect(applyNetworkCorrections(directed)).toBe(directed);
   expect(applyNetworkCorrections(missing)).toBe(missing);
 });
 it("staat de noordelijke oversteek alleen in de juiste richting als noodzakelijk toe", () => {
-  const network = createNetwork(applyNetworkCorrections(source));
+  const renumbered = {
+    ...source,
+    edges: source.edges.map((edge, i) => ({ ...edge, id: String(i + 100000) })),
+  };
+  const corrected = applyNetworkCorrections(renumbered);
+  expect(corrected.edges.some((e) => e.id === "local:252:right-turn")).toBe(true);
+  const network = createNetwork(corrected);
   expect(
     isRequiredJunctionCrossing(planRoute(network, ["5433031", "5434665", "5429160"]).steps),
   ).toBe(true);

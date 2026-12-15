@@ -1,5 +1,14 @@
 import { distance, type Dataset, type Step } from "./network";
 
+// The Flemish WFS objectid can change on every export. Require one
+// unambiguous two-way connection between the verified source nodes.
+export function hasTwoWayLink(source: Dataset, from: string, to: string) {
+  const links = source.edges.filter(
+    (edge) => (edge.from === from && edge.to === to) || (edge.from === to && edge.to === from),
+  );
+  return links.length === 1 && !links[0].oneWay;
+}
+
 const heiwijkerweg = {
   id: "local:252:right-turn",
   from: "5429160",
@@ -29,13 +38,11 @@ export function applyNetworkCorrections(source: Dataset): Dataset {
   )
     return source;
   // Stop applying the override if the survey's topology has changed.
-  const matches = (id: string, a: string, b: string) =>
-    source.edges.some((edge) => edge.id === id && edge.from === a && edge.to === b && !edge.oneWay);
   if (
-    !matches("14198", "5434665", rule.from) ||
-    !matches("4990", rule.to, "5434665") ||
-    !matches("25456", rule.from, "5431851") ||
-    !matches("17233", rule.to, "5435161")
+    !hasTwoWayLink(source, "5434665", rule.from) ||
+    !hasTwoWayLink(source, rule.to, "5434665") ||
+    !hasTwoWayLink(source, rule.from, "5431851") ||
+    !hasTwoWayLink(source, rule.to, "5435161")
   )
     return source;
   return {
@@ -61,10 +68,10 @@ export function applyNetworkCorrections(source: Dataset): Dataset {
 export function isRequiredJunctionCrossing(steps: Step[]): boolean {
   return (
     steps.length === 2 &&
-    steps[0].edge.id === "4990" &&
+    !steps[0].edge.oneWay &&
     steps[0].from === heiwijkerweg.to &&
     steps[0].to === "5434665" &&
-    steps[1].edge.id === "14198" &&
+    !steps[1].edge.oneWay &&
     steps[1].from === "5434665" &&
     steps[1].to === heiwijkerweg.from
   );

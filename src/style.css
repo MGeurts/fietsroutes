@@ -755,12 +755,12 @@ small {
 .modal-actions button {
   font-size: 0.85rem;
 }
-.modal[open]:has(> .library-list) {
+.modal[open]:has(> .library-list, > .info-content) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.modal:has(> .library-list) > :not(.library-list) {
+.modal:has(> .library-list, > .info-content) > :not(.library-list, .info-content) {
   flex: none;
 }
 .library-actions {
@@ -803,10 +803,17 @@ small {
   width: 100%;
   margin-top: 12px;
 }
+.info-content,
 .library-list {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.info-content {
+  margin-right: -12px;
+  padding-right: 12px;
+}
+.library-list {
   margin-top: 14px;
   padding-inline: 6px;
   margin-inline: -6px;

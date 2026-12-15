@@ -46,7 +46,12 @@ it("past de gerichte koppeling bij 52 niet toe bij gewijzigde positie of bronaan
   expect(hasLink(vl, { ...nl, edges: nl.edges.filter((edge) => edge.id !== "nl:222747") })).toBe(
     false,
   );
-  expect(hasLink({ ...vl, edges: vl.edges.filter((edge) => edge.id !== "1453") }, nl)).toBe(false);
+  const link = vl.edges.find((e) => e.from === "5432901" && e.to === "5422395")!;
+  const rest = vl.edges.filter((e) => e !== link);
+  expect(hasLink({ ...vl, edges: rest }, nl)).toBe(false);
+  expect(hasLink({ ...vl, edges: [...rest, { ...link, id: "renumbered" }] }, nl)).toBe(true);
+  expect(hasLink({ ...vl, edges: [...rest, { ...link, oneWay: true }] }, nl)).toBe(false);
+  expect(hasLink({ ...vl, edges: [...vl.edges, { ...link, id: "duplicate" }] }, nl)).toBe(false);
   expect(
     hasLink(vl, {
       ...nl,

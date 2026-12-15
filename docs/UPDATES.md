@@ -28,6 +28,12 @@ De ZIP bevat de inhoud van `dist/`, inclusief `.htaccess`. Het script controleer
 
 `npm run data:netwerk-be-vlaanderen:refresh` blijft beschikbaar voor het afzonderlijk ophalen van de dataset. Alleen die opdracht vernieuwt dus geen build of ZIP.
 
+### Tijdelijke Overpass-fouten bij Nederlands Limburg
+
+De import begint bij `overpass-api.de`. Bij HTTP 502, 503 of 504, een verbindingsfout of een onbruikbaar antwoord wisselt de volgende poging tussen die server en `overpass.private.coffee`. Ook bij HTTP 200 kan de server een HTML-foutpagina teruggeven. De import toont dan waar mogelijk de oorzaak. Er zijn maximaal drie pogingen. Bij HTTP 429 wacht de import minstens een minuut op dezelfde server en respecteert hij een langere wachttijd van de server. Bij een ongeldige of te zware aanvraag stopt de import meteen.
+
+De import weigert exports zonder geldige OSM-brondatum of met een oudere datum dan het huidige netwerk. Als ophalen of valideren mislukt, blijven het netwerk en de cache ongewijzigd. Probeer de opdracht later opnieuw. Met `npm run data:netwerk-nl-limburg:refresh -- --cached` verwerk je de lokale download opnieuw zonder nieuwe gegevens op te halen. Ook hiervoor geldt de datumcontrole. Deze laatste opdracht voert geen tests of build uit.
+
 ## Periodiek verversen
 
 Er is momenteel **geen periodiek schema en geen automatische upload** ingesteld. De browserapp gebruikt de gepubliceerde snapshot en haalt niet zelf de officiële WFS-data op. Een browser-timer werkt bovendien alleen wanneer de app actief is en zou de import en kwaliteitscontroles naar iedere bezoeker verplaatsen.

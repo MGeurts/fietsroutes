@@ -1,5 +1,43 @@
 import { setTimeout as delay } from "node:timers/promises";
 
+function responseError(detail) {
+  const message = detail.replace(/\s+/g, " ").trim().slice(0, 600);
+  const unavailable = /Unix_Socket|open64|dispatcher_client|database unavailable/i.test(message);
+  const error = new Error(
+    unavailable
+      ? `Overpass-database niet bereikbaar: ${message}`
+      : `Onvolledige Overpass-respons: ${message}`,
+  );
+  error.retryable = !/parse error|static error/i.test(message);
+  error.resourceLimit =
+    !unavailable && /out of memory|timed out|timeout|runtime error: query/i.test(message);
+  error.switchServer = true;
+  return error;
+}
+
+async function readOverpass(response) {
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // Overpass can return a successful HTTP status with an XHTML error page.
+    const plain = text
+      .slice(0, 8192)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ");
+    const detail = plain.match(
+      /(?:\berror\s*:|\bremark\s*:|runtime error|parse error|static error).*/i,
+    );
+    throw responseError(detail?.[0] ?? "De server leverde geen geldige JSON.");
+  }
+  if (data?.remark || !Array.isArray(data?.elements))
+    throw responseError(
+      typeof data?.remark === "string" ? data.remark : "De lijst met OSM-objecten ontbreekt.",
+    );
+  return data;
+}
+
 export function retryDelay(value, now = Date.now()) {
   if (!value) return 0;
   const seconds = Number(value);
@@ -16,23 +54,27 @@ export async function requestOverpass(
     timeoutMs = 90000,
     fullResponse = false,
     endpoint = "https://overpass-api.de/api/interpreter",
+    fallbackEndpoint,
   } = {},
 ) {
+  let server = endpoint;
   for (let attempt = 1; attempt <= 3; attempt++) {
     signal?.throwIfAborted();
     try {
       const timeout = AbortSignal.timeout(timeoutMs);
-      const response = await fetcher(endpoint, {
+      const response = await fetcher(server, {
         method: "POST",
         body: new URLSearchParams({ data: query }),
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         headers: {
+          Accept: "application/json",
           "User-Agent":
             "Fietsroutes-Vlaanderen-data-import/1.3 (https://github.com/MGeurts/fietsroutes)",
         },
       });
       if (!response.ok) {
         const error = new Error(`Overpass HTTP ${response.status}`);
+        error.status = response.status;
         error.retryable = [429, 500, 502, 503, 504].includes(response.status);
         error.delay = Math.max(
           retryDelay(response.headers?.get("retry-after")),
@@ -42,25 +84,26 @@ export async function requestOverpass(
         await response.body?.cancel();
         throw error;
       }
-      const data = await response.json();
-      if (data.remark || !Array.isArray(data.elements)) {
-        const detail =
-          typeof data.remark === "string"
-            ? data.remark.replace(/[\r\n\t]+/g, " ").slice(0, 600)
-            : "De lijst met OSM-objecten ontbreekt.";
-        const error = new Error(`Onvolledige Overpass-respons: ${detail}`);
-        error.retryable = !/parse error|static error/i.test(detail);
-        error.resourceLimit = /out of memory|timed out|timeout|runtime error/i.test(detail);
-        throw error;
-      }
+      const data = await readOverpass(response);
       return fullResponse ? data : data.elements;
     } catch (error) {
       signal?.throwIfAborted();
       if (attempt === 3 || error.retryable === false || error.resourceLimit)
-        throw new Error(`${error.message}; bestaande snapshot behouden.`, { cause: error });
+        throw new Error(`${error.message} (${server}); bestaande snapshot behouden.`, {
+          cause: error,
+        });
+      if (
+        fallbackEndpoint &&
+        (error.switchServer ||
+          [502, 503, 504].includes(error.status) ||
+          error.name === "TimeoutError" ||
+          error instanceof TypeError)
+      ) {
+        server = server === endpoint ? fallbackEndpoint : endpoint;
+      }
       let remaining = Math.max(10000 * 2 ** (attempt - 1), error.delay || 0);
       report(
-        `${error.message}. Nieuwe poging ${attempt + 1}/3 over ${Math.ceil(remaining / 1000)} seconden…`,
+        `${error.message}. Nieuwe poging ${attempt + 1}/3 via ${server} over ${Math.ceil(remaining / 1000)} seconden…`,
       );
       while (remaining > 0) {
         signal?.throwIfAborted();

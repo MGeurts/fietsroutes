@@ -17,14 +17,16 @@ rel(area.limburg)["route"="bicycle"]["network:type"="node_network"];
 out body;
 >;
 out body;`,
-      { timeoutMs: 150000, fullResponse: true },
-    );
+      {
+        timeoutMs: 150000,
+        fullResponse: true,
+        fallbackEndpoint: "https://overpass.private.coffee/api/interpreter",
+      },
+    ).catch((error) => {
+      console.error(error.message);
+      process.exit(1);
+    });
 if (source.remark || !Array.isArray(source.elements)) throw Error("Onvolledige Overpass-export");
-if (!input) {
-  const temporary = cache + "." + randomUUID() + ".tmp";
-  await writeFile(temporary, JSON.stringify(source));
-  await replaceFile(temporary, cache);
-}
 const elements = new Map(
   source.elements.map((element) => [element.type + ":" + element.id, element]),
 );
@@ -203,6 +205,13 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
+const timestamp = source.osm3s?.timestamp_osm_base;
+if (typeof timestamp !== "string" || !Number.isFinite(Date.parse(timestamp)))
+  throw Error("Ongeldige of ontbrekende OSM-brondatum. Bestaande snapshot behouden.");
+if (Date.parse(timestamp) < Date.parse(previous?.fetchedAt))
+  throw Error(
+    `Overpass-export van ${timestamp} is ouder dan de bestaande snapshot van ${previous.fetchedAt}. Bestaande snapshot behouden.`,
+  );
 for (const [label, count, oldCount] of [
   ["trajecten", edges.length, previous?.edges?.length],
   ["knooppunten", junctions.size, previous?.junctions?.length],
@@ -213,12 +222,17 @@ for (const [label, count, oldCount] of [
     );
   }
 }
+if (!input) {
+  const temporary = cache + "." + randomUUID() + ".tmp";
+  await writeFile(temporary, JSON.stringify(source));
+  await replaceFile(temporary, cache);
+}
 const temp = path + "." + randomUUID() + ".tmp";
 await writeFile(
   temp,
   JSON.stringify({
     version: 1,
-    fetchedAt: source.osm3s?.timestamp_osm_base ?? new Date().toISOString(),
+    fetchedAt: timestamp,
     attribution: "© OpenStreetMap-bijdragers (ODbL 1.0)",
     source: "https://www.openstreetmap.org/copyright",
     license: "ODbL-1.0",

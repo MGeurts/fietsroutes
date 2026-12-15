@@ -4,7 +4,7 @@
 
 Open de app en geef de browser toestemming voor je locatie. Bij elke start vraagt de app een verse GPS-locatie op en centreert de kaart bij de eerste fix. Tijdens het plannen toont de blauwe stip je positie; de kring geeft de gemelde GPS-nauwkeurigheid weer. Tijdens navigatie is de stip rood en wordt de omringende cirkel visueel tweemaal zo breed en lichtroze weergegeven. Zonder toestemming kun je nog steeds routes plannen via de kaart of het zoekvak.
 
-De header toont **Fietsroutes**, het versienummer en twee knoppen: informatie (**Over deze app**) en de bibliotheek (**Bewaarde routes**). Op een smal scherm kunnen de knoppen alleen als icoon verschijnen.
+De header toont **Fietsroutes**, het versienummer en twee knoppen: informatie (**Over deze app**) en de bibliotheek (**Bewaarde routes**). Op een smal scherm kunnen de knoppen alleen als icoon verschijnen. Tik op het informatie-icoon om de brondatums en aantallen per regio te bekijken. In **Over Fietsroutes** blijven de titel, het versienummer en de sluitknop zichtbaar terwijl je door de tekst scrolt.
 
 Rechts op de kaart staan tijdens het plannen, van boven naar beneden:
 

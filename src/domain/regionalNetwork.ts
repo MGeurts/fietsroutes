@@ -1,3 +1,4 @@
+import { hasTwoWayLink } from "./networkCorrections";
 import { isDirectionalSibling, junctionIdentityPolicy } from "./junctionIdentity";
 import { distance, type Dataset, type Edge, type RegionSummary } from "./network";
 
@@ -73,14 +74,8 @@ function findSharedJunctions(vlaanderen: Dataset, other: Dataset): [string, stri
     other52?.number === "52" &&
     distance(border52.position, [5.7316, 50.93]) < 5 &&
     distance(other52.position, [5.7316103, 50.9300199]) < 5 &&
-    vlaanderen.edges.some(
-      (edge) =>
-        edge.id === "1453" && edge.from === "5432901" && edge.to === border52.id && !edge.oneWay,
-    ) &&
-    vlaanderen.edges.some(
-      (edge) =>
-        edge.id === "19472" && edge.from === "5427111" && edge.to === border52.id && !edge.oneWay,
-    ) &&
+    hasTwoWayLink(vlaanderen, "5432901", border52.id) &&
+    hasTwoWayLink(vlaanderen, "5427111", border52.id) &&
     other.edges.some(
       (edge) =>
         edge.id === "nl:222747" &&
