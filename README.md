@@ -26,7 +26,7 @@ Webapp om fietsroutes op de knooppuntennetwerken van Vlaanderen en Nederlands Li
 
 ## Documentatie
 
-- [Gebruikershandleiding](docs/GEBRUIK.md): plannen, kaartbediening, rondritten, bibliotheek, GPX en fietsmodus.
+- [Gebruikershandleiding](docs/GEBRUIK.md): plannen, kaartbediening, rondritten, bibliotheek, GPX, routesimulatie en fietsmodus.
 - [Ontwikkelaarsdocumentatie](docs/ONTWIKKELING.md): architectuur, netwerkimport, controles, hosting, privacy en beperkingen.
 - [Publiceren op Antagonist Slim](docs/ANTAGONIST.md): productie zonder Node.js, upload, HTTPS en updates.
 - [Updates automatiseren](docs/UPDATES.md): automatische ZIP, volledige dataverversing en opties voor periodieke updates.
@@ -82,6 +82,8 @@ Met Flock is geen afzonderlijk serverproces nodig om de gebouwde app te openen. 
 - Lokale routebibliotheek met favorieten, zoeken, datum en tijd van de laatste bewaring, bijwerken, genummerde kopieën en JSON-backups.
 - GPX-export met behoud van de decimale komma in bestandsnamen, herimport van eigen GPX, deellinks met QR-code en routenaam voor overdracht naar je mobiele telefoon en een afdrukbaar knooppuntenstrookje.
 - Gestippelde fietsaanrijroute naar de start via BRouter, afzonderlijk van de geplande route en haar afstand/export. De knop Aanlooproute naar startpunt onder de kaartlagenknop schakelt weergave en berekening in of uit (standaard aan, per appsessie).
+- **Simuleren** speelt de geselecteerde route af op 1x tot 120x de snelheid van je fietsprofiel. Pauzeer of versleep de schuifregelaar om een kruising opnieuw te bekijken.
+- **Pauzeren** bewaart je echte rit op dit apparaat. Kies **Hervatten** op de kaart of **Rit hervatten** in Mijn route, ook na herladen. Met **Rit stoppen** wis je de voortgang.
 - Fietsmodus met grotere rode positiestip, kaartrotatie met rijrichting bovenaan en schakelknop naar noorden bovenaan, GPS-volging, volgend en daaropvolgend knooppunt met afstand, compacte groene balk met actuele snelheid, resterende afstand en ETA, en melding bij afwijken of onnauwkeurige GPS. De ETA gebruikt het gekozen fietsprofiel en de geplande tijd van nog niet gepasseerde pauzeplaatsen. Na het bereiken van de start of bevestigde routevoortgang stopt de aanrijrouteberekening tijdens die rit.
 - Installeerbare PWA met offline appbestanden en netwerkgegevens na een volledige eerste online installatie.
 

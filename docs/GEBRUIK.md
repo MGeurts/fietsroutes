@@ -107,7 +107,7 @@ Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- e
 
 ### Mijn routes
 
-Open **Mijn routes** om door je bibliotheek te bladeren. Alleen de routelijst scrolt. De titel, het zoekveld en de filters blijven bovenaan staan. Onderaan kun je altijd een backup importeren of downloaden en een QR-code scannen.
+Open **Mijn routes** om door je bibliotheek te bladeren. Alleen de routelijst scrolt. De titel, het zoekveld en de filters blijven bovenaan staan. Op je gsm staan onderaan drie knoppen naast elkaar. Van links naar rechts kun je een backup importeren (pijl omhoog), een backup downloaden (pijl omlaag) en een QR-code scannen.
 
 Zoek op routenaam, ook zonder accenten. Markeer routes met de ster en kies **Favorieten** om alleen die routes te zien. Je kunt beide filters combineren. De lijst toont eerst acht routes. Kies **Meer routes tonen** om verder te bladeren. De backup bevat steeds de volledige bibliotheek. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
 
@@ -131,15 +131,27 @@ Met **Annuleren**, het kruisje of **Escape** sluit je alleen de bevestiging. Je 
 
 GPX-herimport, bibliotheekroutes en deellinks worden op de aanwezige netwerkversie opnieuw berekend. Een JSON-backup bevat gekozen punten, namen, favorieten en bewaartijden, plus het fietsprofiel en de pauzes als die zijn opgeslagen. De historische trajectgeometrie zit niet in de backup.
 
+## Een route simuleren
+
+Plan een route of open een bewaarde route. Kies op je gsm **Mijn route** en tik op **Simuleren** naast de groene fietsknop. De kaart volgt de route vanaf het begin. Je ziet de komende knooppunten en de resterende afstand zoals tijdens een echte rit.
+
+- De simulatie start op 30x. Kies 1x, 5x, 10x, 30x, 60x of 120x om het tempo aan te passen. De snelheidsmeter toont de snelheid van je fietsprofiel. Bij 20 km/u en 30x duurt een route van 30 km ongeveer drie minuten.
+- Pauzeer met de pauzeknop en sleep de schuifregelaar om een traject opnieuw te bekijken. Aan het einde kun je de rit opnieuw afspelen. Als je naar een ander tabblad wisselt, wacht de simulatie tot je terugkeert.
+- Sluit met het kruisje of de stopknop. Je echte rit blijft hervatbaar. De simulatie gebruikt geen GPS en bewaart geen virtuele voortgang.
+
 ## Fietsen en offline gebruik
 
-Kies **Start met fietsen** voor GPS-volging. Het zoekvak verdwijnt en routebewerkingen worden uitgeschakeld. De witte hoofding toont op één rij het volgende knooppunt, de afstand ernaartoe en het daaropvolgende knooppunt. De groene onderbalk toont met iconen, van links naar rechts, de actuele snelheid (km/u), resterende afstand (km) en geschatte aankomsttijd. De compacte vierkante stopknop rechts beëindigt de navigatie. Waarschuwingen voor GPS of routeafwijking blijven in de hoofding zichtbaar.
+Kies **Start met fietsen** voor GPS-volging. Het zoekvak verdwijnt en routebewerkingen worden uitgeschakeld. De witte hoofding toont op één rij het volgende knooppunt, de afstand ernaartoe en het daaropvolgende knooppunt. De groene onderbalk toont met iconen, van links naar rechts, de actuele snelheid (km/u), resterende afstand (km) en geschatte aankomsttijd. De vierkante stopknop rechts opent een keuzevenster. Waarschuwingen voor GPS of routeafwijking blijven in de hoofding zichtbaar.
+
+Kies **Verder fietsen** als je per ongeluk op de stopknop tikte. Met **Pauzeren** keer je terug naar de kaart. Tik op je gsm onderaan op **Hervatten** of kies **Rit hervatten** in Mijn route. **Rit stoppen** wist de voortgang en laat de route zelf staan.
+
+De app bewaart de afgelegde afstand lokaal bij je werkroute. Ook na herladen kun je op hetzelfde apparaat in dezelfde browser hervatten als de opslag beschikbaar is. De app bewaart de voortgang na elke 25 meter of meer en meteen wanneer je pauzeert. De voortgang zit alleen in de werkroute en gaat niet mee in een bibliotheekbackup. Bij wijziging van de routepunten vervalt de voortgang. Hervat voor je verder fietst. Als je tijdens de onderbreking meer dan 1,5 km verder rijdt, kan de app je positie op de route missen.
 
 Snelheid komt uit de GPS, met een terugval op recente betrouwbare verplaatsingen als de browser geen snelheid levert. Onbetrouwbare of ontbrekende snelheid wordt als een streepje getoond. De ETA is een schatting op basis van de resterende routeafstand en het gekozen fietsprofiel, inclusief de geplande tijd van nog niet gepasseerde pauzeplaatsen. Bij ontbrekende/onnauwkeurige GPS of routeafwijking verschijnt geen ETA. Tijdens navigatie is je positie een grotere rode stip met witte rand. De lichtroze cirkel rond de rode stip wordt voor zichtbaarheid tweemaal zo breed getekend; de gemeten GPS-nauwkeurigheid en de waarschuwingsdrempels veranderen hierdoor niet. De kaart volgt je positie op zoomniveau 16 en draait standaard met je rijrichting bovenaan. De ronde richtingknop boven het centreervizier schakelt tussen rijrichting en noorden bovenaan. Hij toont alleen het navigatiepijltje of kompas; er staat geen tekst in de knop. In de Noord-stand blijft het noorden bovenaan; buiten navigatie staat de kaart eveneens met het noorden bovenaan.
 
 De rijrichting komt uit de GPS-koers wanneer beschikbaar, of uit voldoende verplaatsing tussen nauwkeurige GPS-fixes. Tot een richting bekend is, blijft noord bovenaan. Bij stilstand of slechte GPS wordt de laatste bruikbare richting vastgehouden; kleine koersschommelingen worden gedempt. De oriëntatie volgt je beweging, niet de richting waarin je de telefoon vasthoudt.
 
-Bij het naderen van een genummerd knooppunt schakelt de weergave binnen ongeveer 25 meter door naar het volgende bezoek. Er is geen aparte pieptoon of gesproken aankondiging. Meer dan ongeveer 75 meter van het passende routegedeelte verschijnt een afwijkingsmelding en stopt de voortgang. Bij gemelde GPS-nauwkeurigheid slechter dan 75 meter stopt de voortgang eveneens; na meer dan 20 seconden zonder fix verschijnt Wachten op GPS. Dicht bij het route-einde verschijnt Aangekomen; de navigatie stopt pas met de stopknop.
+Bij het naderen van een genummerd knooppunt schakelt de weergave binnen ongeveer 25 meter door naar het volgende bezoek. Er is geen aparte pieptoon of gesproken aankondiging. Meer dan ongeveer 75 meter van het passende routegedeelte verschijnt een afwijkingsmelding en stopt de voortgang. Bij gemelde GPS-nauwkeurigheid slechter dan 75 meter stopt de voortgang eveneens; na meer dan 20 seconden zonder fix verschijnt Wachten op GPS. Dicht bij het route-einde verschijnt Aangekomen; kies **Rit stoppen** via de stopknop om de begeleiding af te sluiten.
 
 Houd de app op de voorgrond. De app probeert het scherm wakker te houden als je browser dit ondersteunt. Bij onnauwkeurige GPS of afwijken verschijnt een melding; er wordt geen omleiding buiten het knooppuntennetwerk berekend.
 

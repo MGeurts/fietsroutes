@@ -3,7 +3,7 @@ import { updateHeading, type HeadingState } from "./domain/heading";
 import { useEffect, useRef, useState } from "react";
 import type { Position } from "./domain/network";
 
-export function useDeviceLocation(onCenter: (position: Position) => void) {
+export function useDeviceLocation(onCenter: (position: Position) => void, enabled = true) {
   const [location, setLocation] = useState<Position | null>(null),
     [accuracy, setAccuracy] = useState(0),
     [lastFix, setLastFix] = useState(0);
@@ -16,6 +16,7 @@ export function useDeviceLocation(onCenter: (position: Position) => void) {
   const center = useRef(onCenter);
   center.current = onCenter;
   useEffect(() => {
+    if (!enabled) return;
     if (!navigator.geolocation) {
       setStatus("Locatie wordt niet ondersteund door deze browser.");
       return;
@@ -70,7 +71,7 @@ export function useDeviceLocation(onCenter: (position: Position) => void) {
       active = false;
       navigator.geolocation.clearWatch(watch);
     };
-  }, [retry]);
+  }, [retry, enabled]);
   function locate() {
     if (location) center.current(location);
     setRetry((value) => value + 1);

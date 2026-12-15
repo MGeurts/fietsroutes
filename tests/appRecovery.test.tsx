@@ -6,7 +6,7 @@ import App from "../src/App";
 import { readDraft, writeDraft, type RouteDraft } from "../src/domain/draft";
 import { readLibrary, writeLibrary } from "../src/domain/storage";
 import * as approachRouting from "../src/domain/approach";
-const captured = vi.hoisted(() => ({ map: null as any }));
+const captured = vi.hoisted(() => ({ map: null as any, fix: null as [number, number] | null }));
 vi.mock("../src/components/MapView", () => ({
   MapView: (props: any) => {
     captured.map = props;
@@ -23,9 +23,9 @@ vi.mock("../src/components/RoundTripChooser", () => ({
 }));
 vi.mock("../src/useDeviceLocation", () => ({
   useDeviceLocation: () => ({
-    location: null,
+    location: captured.fix,
     accuracy: 0,
-    lastFix: 0,
+    lastFix: captured.fix ? 123456 : 0,
     status: "",
     locate: vi.fn(),
   }),
@@ -79,6 +79,7 @@ let root: Root, element: HTMLDivElement;
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = vi.fn();
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  captured.fix = null;
   localStorage.clear();
   window.history.replaceState(null, "", "/");
   vi.stubGlobal(
@@ -510,4 +511,84 @@ it("start met rijrichting bovenaan en laat de navigatieknop schakelen naar noord
     if (original) Object.defineProperty(navigator, "geolocation", original);
     else Reflect.deleteProperty(navigator, "geolocation");
   }
+});
+
+it("hervat op de terugweg na herladen, pauzeert en wist pas na bevestiging", async () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "geolocation");
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: {} });
+  const click = async (selector: string) => {
+    await act(async () => element.querySelector<HTMLButtonElement>(selector)!.click());
+  };
+  try {
+    writeDraft({ ...draft, stops: ["1", "3", "1"], rideMeters: 2000 });
+    captured.fix = [3.01, 51];
+    await act(async () => root.render(<App />));
+    await click(".resume-ride");
+    expect(element.querySelector(".ride-next-node")?.textContent).toBe("1");
+    expect(readDraft()?.rideMeters).toBeGreaterThan(2050);
+    await click(".ride-stop");
+    expect(captured.map.riding).toBe(true);
+    await click("dialog .primary");
+    expect(captured.map.riding).toBe(false);
+    expect(readDraft()?.rideMeters).toBeGreaterThan(2050);
+    expect(element.querySelector(".ride-button")?.textContent).toBe("Rit hervatten");
+    await click(".ride-button");
+    expect(element.querySelector(".ride-next-node")?.textContent).toBe("1");
+    await click(".ride-stop");
+    await click("dialog .danger");
+    expect(readDraft()?.rideMeters).toBeUndefined();
+    expect(element.querySelector(".ride-button")?.textContent).toBe("Start met fietsen");
+  } finally {
+    if (original) Object.defineProperty(navigator, "geolocation", original);
+    else Reflect.deleteProperty(navigator, "geolocation");
+  }
+});
+it("neemt de voortgang niet over op een omgekeerde route", async () => {
+  writeDraft({ ...draft, rideMeters: 300 });
+  await act(async () => root.render(<App />));
+  expect(element.querySelector(".resume-ride")).not.toBeNull();
+  await act(async () =>
+    element.querySelector<HTMLButtonElement>('[aria-label="Route omkeren"]')!.click(),
+  );
+  expect(readDraft()?.rideMeters).toBeUndefined();
+  expect(element.querySelector(".resume-ride")).toBeNull();
+});
+
+it("simuleert zonder GPS, pauzeert, spoelt naar de terugweg en bewaart de echte rit", async () => {
+  vi.useFakeTimers();
+  writeDraft({ ...draft, stops: ["1", "3", "1"], rideMeters: 450 });
+  await act(async () => root.render(<App />));
+  const click = async (selector: string) => {
+    await act(async () => element.querySelector<HTMLButtonElement>(selector)!.click());
+  };
+  await click(".simulate-button");
+  expect(captured.map.riding).toBe(true);
+  expect(captured.map.location).toEqual([3, 51]);
+  expect(element.querySelector(".ride-next-node")?.textContent).toBe("2");
+  await act(async () => vi.advanceTimersByTime(1000));
+  const slider = element.querySelector<HTMLInputElement>(".simulation-bar input")!;
+  expect(slider.valueAsNumber).toBeCloseTo(125);
+  await click(".simulation-bar button");
+  await act(async () => vi.advanceTimersByTime(2000));
+  expect(slider.valueAsNumber).toBeCloseTo(125);
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "2200");
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(element.querySelector(".ride-next-node")?.textContent).toBe("1");
+  expect(captured.map.heading).toBeCloseTo(270, 1);
+  await act(async () => {
+    const select = element.querySelector<HTMLSelectElement>(".simulation-bar select")!;
+    select.value = "120";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await click(".simulation-bar button");
+  await act(async () => vi.advanceTimersByTime(2000));
+  expect(element.textContent).toContain("Aangekomen");
+  await click(".simulation-bar button");
+  expect(slider.valueAsNumber).toBe(0);
+  await click(".ride-stop");
+  expect(captured.map.riding).toBe(false);
+  expect(readDraft()?.rideMeters).toBe(450);
+  expect(element.querySelector(".resume-ride")).not.toBeNull();
 });

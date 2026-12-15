@@ -772,14 +772,17 @@ small {
   grid-column: 1 / -1;
   justify-self: start;
 }
-@media (max-width: 550px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 550px) {
   .library-actions {
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .library-actions > button {
+    grid-column: auto;
     justify-self: stretch;
-    white-space: normal;
+    min-height: 44px;
+  }
+  .library-actions span {
+    display: none;
   }
 }
 .library-filters {
@@ -825,6 +828,8 @@ small {
   .library-actions {
     margin-top: 6px;
   }
+}
+@media (min-width: 769px) and (max-height: 680px) and (pointer: fine) {
   .library-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
@@ -969,6 +974,9 @@ small {
   color: white;
   border-color: #ffffff40;
 }
+html:has(.app.is-riding) {
+  overscroll-behavior-y: contain;
+}
 .is-riding .sidebar {
   display: none;
 }
@@ -1103,6 +1111,16 @@ small {
     color: #809083;
     font-size: 0.85rem;
     min-height: 60px;
+  }
+  .mobile-nav:has(.resume-ride) button {
+    flex: 1 1 0;
+    width: auto;
+    padding-inline: 4px;
+    gap: 4px;
+  }
+  .mobile-nav button.resume-ride {
+    color: white;
+    background: #176b47;
   }
   .mobile-nav button.active {
     color: #176b47;
@@ -2494,4 +2512,68 @@ button.danger:hover:not(:disabled) {
 }
 .qr-route-import input[type="file"] {
   max-width: 100%;
+}
+
+.panel-bottom:has(.simulate-button) {
+  display: flex;
+  gap: 8px;
+}
+.panel-bottom .ride-button {
+  flex: 1;
+  width: auto;
+}
+.simulate-button {
+  padding-inline: 10px;
+}
+.header.simulation-bar {
+  gap: 10px;
+  padding-inline: 16px;
+  justify-content: center;
+}
+.simulation-bar strong {
+  color: #b4f479;
+}
+.simulation-bar input {
+  flex: 1;
+  max-width: 540px;
+  min-height: 40px;
+  accent-color: #b4f479;
+}
+.simulation-bar select,
+.simulation-bar button {
+  background: #155448;
+  border: 1px solid #ffffff50;
+  border-radius: 9px;
+  color: white;
+  height: 42px;
+  padding: 0 10px;
+}
+.simulation-bar button:hover {
+  background: #216d5e;
+}
+.simulation-bar span {
+  font-variant-numeric: tabular-nums;
+  min-width: 70px;
+}
+@media (max-width: 600px) {
+  .header.simulation-bar {
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: 0.84rem;
+  }
+  .simulation-bar span {
+    display: none;
+  }
+  .simulation-bar select {
+    padding: 0 3px;
+  }
+  .panel-bottom:has(.simulate-button) {
+    padding-inline: 10px;
+  }
+  .panel-bottom .ride-button,
+  .simulate-button {
+    font-size: 0.87rem;
+    padding-inline: 6px;
+    gap: 4px;
+  }
 }

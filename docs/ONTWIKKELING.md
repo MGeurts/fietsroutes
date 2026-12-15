@@ -27,6 +27,7 @@ De app gebruikt React, TypeScript, Vite, Leaflet en een eigen serviceworker met 
 | `src/domain/gpx.ts` | GPX-uitvoer, eigen GPX-herimport en bestandsdownload. |
 | `src/domain/places.ts`, `src/usePlaces.ts` | Photon-adapter, vertraagd zoeken, annulering en tijdelijke cache. |
 | `src/domain/approach.ts`, `src/useApproach.ts` | BRouter-adapter, geometriecontrole, herberekening en tijdelijke cache. |
+| `src/useSimulation.ts` | Virtuele rit langs de routegeometrie met instelbaar tempo. De simulatie gebruikt dezelfde knooppuntlogica als GPS-begeleiding en schrijft geen ritvoortgang. |
 | `src/useDeviceLocation.ts` | GPS-watch, eerste centrering, koers, actuele snelheid en fouten. |
 | `src/domain/heading.ts`, `src/domain/rideSpeed.ts` | Koersfiltering en actuele snelheid uit GPS of betrouwbare verplaatsing. |
 | `src/components/RidePanels.tsx` | Compacte navigatiehoofding, snelheids-/afstand-/ETA-balk en stopknop. |
@@ -92,6 +93,8 @@ Maak onderscheid tussen `stops` (gekozen punten), `junctions` (alle bezoeken) en
 
 `itinerary.ts` telt de afstanden van eventuele ongenummerde aansluitpunten op tot het volgende zichtbare genummerde bezoek. Alleen items met een `stopIndex` zijn rechtstreeks verwijderbare gekozen punten. De tijd is een schatting op basis van de geometrieafstand en de ingestelde constante fietssnelheid: standaard e-bike 20 km/u, daarnaast 15, 18 en 25 km/u.
 
+Tijdens de simulatie stopt de GPS-watch. `simulationTrack` berekent de cumulatieve afstand per lijnstuk en zoekt de virtuele positie met binair zoeken. Zo blijven heen- en terugweg op dezelfde weg te onderscheiden. De simulatie en de GPS-begeleiding delen `routeProgress` voor de resterende afstand en de volgende knooppunten. Alleen de echte rit werkt `rideMeters` bij. De tests in `tests/appRecovery.test.tsx` controleren onder meer dat de simulatie een gepauzeerde rit intact laat.
+
 GPS-projectie gebruikt een voortgangsvenster om sprongen naar latere kruisingen of het einde van een lus te voorkomen. Bij meer dan 75 meter gemelde GPS-onnauwkeurigheid wordt de voortgang niet bijgewerkt. Het voorwaartse venster is 1,5 km; langere onderbrekingen vereisen nog verdere praktijktests.
 
 ## Kaartperformantie
@@ -110,7 +113,7 @@ Backupimport valideert de records, controleert routeerbaarheid, kent nieuwe ID's
 
 GPX bewaart de gekozen punten met de eigen namespace `https://fietsroutes.app/schema/1` en schrijft brontrajecten als afzonderlijke tracksegmenten. De importer ondersteunt die eigen uitvoer; externe GPX-koppeling volgt later. `gpxFilename()` behoudt onder meer decimale komma's en verwijdert tekens die Windows-bestandsnamen niet toestaan.
 
-Een afzonderlijke herstelkopie staat onder `fietsroutes:draft:v1`. Deze bewaart de actuele puntkeuze, naam, fietsprofiel, kaartlaag en bibliotheek-ID, maar geen locatie. Herstel wordt gevalideerd vóór gebruik en pas na geladen/valide netwerkgegevens opnieuw geschreven. Een deellink heeft voorrang; de geconsumeerde routehash wordt verwijderd zodat herladen latere wijzigingen behoudt. Bewust leegmaken verwijdert de herstelkopie. Onleesbaar herstel wordt niet stilzwijgend overschreven. De browserbibliotheek blijft een aparte opslag.
+Een afzonderlijke herstelkopie staat onder `fietsroutes:draft:v1`. Deze bewaart de actuele puntkeuze, naam, fietsprofiel, kaartlaag en bibliotheek-ID. Het optionele veld `rideMeters` bevat de voortgang in meters langs de route, zonder GPS-coördinaten. De app werkt dit veld bij na minstens 25 meter vooruitgang, bij aankomst en bij pauzeren. Bij het hervatten gebruikt de GPS-projectie deze afstand als referentie. Een andere volgorde of keuze van routepunten en expliciet stoppen wissen de voortgang. Herstel wordt gevalideerd vóór gebruik en pas na geladen/valide netwerkgegevens opnieuw geschreven. Een deellink heeft voorrang; de geconsumeerde routehash wordt verwijderd zodat herladen latere wijzigingen behoudt. Bewust leegmaken verwijdert de herstelkopie. Onleesbaar herstel wordt niet stilzwijgend overschreven. De browserbibliotheek blijft een aparte opslag.
 
 Deellinks gebruiken `#route=...` met de gekozen knooppunt-ID's. Ze bevatten geen historische geometrie en hebben geen serverroutering nodig.
 

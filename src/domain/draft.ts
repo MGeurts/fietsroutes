@@ -8,6 +8,7 @@ export interface RouteDraft {
   tileLayer: string;
   tourismEnabled?: boolean;
   pauses?: PauseStop[];
+  rideMeters?: number;
 }
 export const draftKey = "fietsroutes:draft:v1";
 export function validateDraft(value: unknown): RouteDraft {
@@ -29,6 +30,9 @@ export function validateDraft(value: unknown): RouteDraft {
     throw Error("Ongeldige toerismevoorkeur.");
   const pauses = validatePauses(d.pauses);
   return {
+    ...(typeof d.rideMeters === "number" && Number.isFinite(d.rideMeters) && d.rideMeters >= 0
+      ? { rideMeters: d.rideMeters }
+      : {}),
     ...(pauses.length ? { pauses } : {}),
     version: 1,
     name: d.name,

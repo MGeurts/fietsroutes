@@ -1,3 +1,4 @@
+import { useSimulation } from "./useSimulation";
 import { DialogLoadBoundary } from "./components/DialogLoadBoundary";
 import { UnsavedChangesDialog } from "./components/UnsavedChangesDialog";
 import { usePauseProposal } from "./usePauseProposal";
@@ -7,6 +8,8 @@ import { useNetworkLoader } from "./useNetworkLoader";
 import { useRouteLibrary } from "./useRouteLibrary";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Play,
+  Pause,
   Bike,
   Settings2,
   Compass,
@@ -183,21 +186,12 @@ export default function App() {
     place?: TourismPlace;
     token: number;
   }>({ token: 0 });
-  const [riding, setRiding] = useState(false),
-    [progress, setProgress] = useState<Progress | null>(null);
+  const [realRide, setRiding] = useState(false),
+    [realProgress, setProgress] = useState<Progress | null>(null);
   const [clock, setClock] = useState(Date.now());
-  const {
-    location,
-    accuracy,
-    lastFix,
-    heading,
-    currentSpeed,
-    status: locationStatus,
-    locate,
-  } = useDeviceLocation((position) => setFocus({ position, token: Date.now() }));
   const [online, setOnline] = useState(navigator.onLine);
   const places = usePlaces(query, online);
-  const progressRef = useRef(0),
+  const progressRef = useRef(initial?.rideMeters ?? 0),
     upload = useRef<HTMLInputElement>(null);
   const routeResult = useMemo(() => {
     if (!network) return { route: null, error: "" };
@@ -209,16 +203,65 @@ export default function App() {
   }, [network, stops]);
   const route = routeResult.route;
   const valid = Boolean(route?.steps.length);
+  const simulation = useSimulation(route, network, speed);
+  const sim = simulation.frame;
+  const riding = realRide || !!sim;
+  const device = useDeviceLocation((position) => setFocus({ position, token: Date.now() }), !sim);
+  const { lastFix, locate } = device;
+  const location = sim?.location ?? device.location;
+  const accuracy = sim ? 0 : device.accuracy;
+  const progress = sim?.progress ?? realProgress;
+  const locationStatus = sim ? "" : device.status;
+  function endSimulation() {
+    simulation.stop();
+    setFocus({ route: true, token: Date.now() });
+  }
+  const [stopDialog, setStopDialog] = useState(false);
+  const rideKey = JSON.stringify(stops);
+  const [checkpoint, setCheckpoint] = useState(() => ({
+    key: rideKey,
+    meters: initial?.rideMeters,
+  }));
+  const rideMeters =
+    checkpoint.key === rideKey && (!route || (checkpoint.meters ?? 0) <= route.meters)
+      ? checkpoint.meters
+      : undefined;
+  const canResume = valid && rideMeters !== undefined;
+  useEffect(() => {
+    if (rideMeters === undefined && checkpoint.meters !== undefined) {
+      setCheckpoint({ key: rideKey, meters: undefined });
+    }
+  }, [rideKey, rideMeters, checkpoint.meters]);
+
+  function beginRide() {
+    if (!navigator.geolocation) {
+      setNotice("GPS wordt niet ondersteund.");
+      return;
+    }
+    progressRef.current = rideMeters ?? 0;
+    setCheckpoint({ key: rideKey, meters: progressRef.current });
+    setClock(Date.now());
+    setNotice("");
+    setHeadingUp(true);
+    setRiding(true);
+    setMobilePanel(false);
+  }
+  function leaveRide(pause: boolean) {
+    setCheckpoint({ key: rideKey, meters: pause ? progressRef.current : undefined });
+    setStopDialog(false);
+    setRiding(false);
+    setProgress(null);
+  }
   const start = network?.nodes.get(stops[0])?.position ?? null;
   const [approachEnabled, setApproachEnabled] = useState(true);
   const approach = useApproach(
-    location,
+    device.location,
     start,
     online,
-    riding,
-    progress?.meters ?? 0,
-    accuracy,
-    approachEnabled,
+    realRide,
+    realProgress?.meters ?? rideMeters ?? 0,
+    device.accuracy,
+    !sim && approachEnabled && (realRide || (rideMeters ?? 0) <= 35),
   );
   const {
     pausePlace,
@@ -244,8 +287,18 @@ export default function App() {
         JSON.stringify(pauses.filter((p) => stops.includes(p.id))));
   const isSaved = Boolean(savedRoute) && !dirty && stops.length > 0;
   const draft = useMemo<RouteDraft>(
-    () => ({ version: 1, name, stops, activeId, speed, tileLayer, tourismEnabled, pauses }),
-    [name, stops, activeId, speed, tileLayer, tourismEnabled, pauses],
+    () => ({
+      version: 1,
+      name,
+      stops,
+      activeId,
+      speed,
+      tileLayer,
+      tourismEnabled,
+      pauses,
+      rideMeters,
+    }),
+    [name, stops, activeId, speed, tileLayer, tourismEnabled, pauses, rideMeters],
   );
   const draftBackup = useRouteDraft(
     draft,
@@ -282,8 +335,6 @@ export default function App() {
   }, [notice]);
   useEffect(() => {
     if (!riding || !route) return;
-    progressRef.current = 0;
-    setProgress(null);
     const interval = setInterval(() => setClock(Date.now()), 5000);
     let wakeLock: WakeLockSentinel | null = null,
       disposed = false;
@@ -308,11 +359,18 @@ export default function App() {
     };
   }, [riding, route]);
   useEffect(() => {
-    if (!riding || !route || !location || accuracy > 75) return;
+    if (!realRide || !route || !location || accuracy > 75) return;
     const next = locateOnRoute(route, location, progressRef.current, network!);
     progressRef.current = next.meters;
     setProgress(next);
-  }, [riding, route, location, accuracy, lastFix, network]);
+    // Limit synchronous localStorage writes while riding. Pausing saves the exact distance.
+    setCheckpoint((previous) =>
+      next.meters - (previous.meters ?? 0) >= 25 ||
+      (next.arrived && previous.meters !== next.meters)
+        ? { key: rideKey, meters: next.meters }
+        : previous,
+    );
+  }, [realRide, route, location, accuracy, lastFix, network, rideKey]);
 
   const edit = useCallback(
     (ids: string[]) => {
@@ -515,7 +573,7 @@ export default function App() {
     [tourismEnabled, route, tourism, tourismFilter, pauseVisits],
   );
   const displayedNodes = useMemo(() => displayedPoints.map((point) => point.id), [displayedPoints]);
-  const gpsStale = !lastFix || clock - lastFix > 20000;
+  const gpsStale = !sim && (!lastFix || clock - lastFix > 20000);
   const nearbyTourism = useMemo(
     () =>
       riding && tourismEnabled && location && !gpsStale && accuracy <= 75
@@ -534,48 +592,97 @@ export default function App() {
         preserve={draftBackup.flush}
         allowReload={draftBackup.allowReload}
       />
-      <header className="header">
-        <a
-          className="brand"
-          href="/"
-          aria-label="Fietsroutes startpagina"
-          onClick={(e) => {
-            e.preventDefault();
-            setMobilePanel(false);
-            if (valid) setFocus({ route: true, token: Date.now() });
-            else locate();
-          }}
-        >
-          <span className="brand-icon">
-            <Bike size={27} />
-          </span>
-          <span>
-            Fietsroutes<span className="brand-sub">VLAANDEREN</span>
-          </span>
-        </a>
-        <span className="header-tag">Buiten begint hier.</span>
-        <div className="header-actions">
-          {!online && (
-            <span className="offline">
-              <WifiOff size={16} /> Offline
-            </span>
-          )}
-          <span className="header-version">v{__APP_VERSION__}</span>
-          <button onClick={() => setModal("info")} title="Over deze app" aria-label="Over de app">
-            <Info size={20} />
-          </button>
+      {sim ? (
+        <header className="header simulation-bar">
+          <strong>Simulatie</strong>
           <button
-            title="Bewaarde routes"
-            aria-label="Mijn routes"
-            disabled={riding}
-            onClick={() => setModal("library")}
+            aria-label={
+              sim.finished
+                ? "Opnieuw afspelen"
+                : sim.playing
+                  ? "Simulatie pauzeren"
+                  : "Simulatie hervatten"
+            }
+            onClick={sim.toggle}
           >
-            <FolderOpen size={19} />
-            <span>Mijn routes</span>
-            <span className="count">{library.length}</span>
+            {sim.finished ? (
+              <RotateCcw size={18} />
+            ) : sim.playing ? (
+              <Pause size={18} />
+            ) : (
+              <Play size={18} />
+            )}
           </button>
-        </div>
-      </header>
+          <input
+            aria-label="Positie op de route"
+            type="range"
+            min={0}
+            max={sim.total}
+            step="any"
+            value={sim.progress.meters}
+            aria-valuetext={km(sim.progress.meters) + " km"}
+            onChange={(event) => sim.seek(event.target.valueAsNumber)}
+          />
+          <span>{km(sim.progress.meters)} km</span>
+          <select
+            aria-label="Afspeelsnelheid"
+            value={sim.rate}
+            onChange={(event) => sim.setRate(Number(event.target.value))}
+          >
+            {[1, 5, 10, 30, 60, 120].map((rate) => (
+              <option key={rate} value={rate}>
+                {rate}x
+              </option>
+            ))}
+          </select>
+          <button aria-label="Simulatie stoppen" title="Simulatie stoppen" onClick={endSimulation}>
+            <X size={20} />
+          </button>
+        </header>
+      ) : (
+        <header className="header">
+          <a
+            className="brand"
+            href="/"
+            aria-label="Fietsroutes startpagina"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobilePanel(false);
+              if (valid) setFocus({ route: true, token: Date.now() });
+              else locate();
+            }}
+          >
+            <span className="brand-icon">
+              <Bike size={27} />
+            </span>
+            <span>
+              Fietsroutes<span className="brand-sub">VLAANDEREN</span>
+            </span>
+          </a>
+          <span className="header-tag">Buiten begint hier.</span>
+          <div className="header-actions">
+            {!online && (
+              <span className="offline">
+                <WifiOff size={16} /> Offline
+              </span>
+            )}
+            <span className="header-version">v{__APP_VERSION__}</span>
+            <button onClick={() => setModal("info")} title="Over deze app" aria-label="Over de app">
+              <Info size={20} />
+            </button>
+            <button
+              title="Bewaarde routes"
+              aria-label="Mijn routes"
+              disabled={riding}
+              onClick={() => setModal("library")}
+            >
+              <FolderOpen size={19} />
+              <span>Mijn routes</span>
+              <span className="count">{library.length}</span>
+            </button>
+          </div>
+        </header>
+      )}
       <main className="workspace">
         <aside className={`sidebar ${mobilePanel ? "mobile-open" : ""}`}>
           <div className="panel-heading">
@@ -893,22 +1000,23 @@ export default function App() {
             )}
           </div>
           <div className="panel-bottom">
+            <button className="primary ride-button" disabled={!valid || riding} onClick={beginRide}>
+              <Navigation size={20} />
+              {canResume ? "Rit hervatten" : "Start met fietsen"}
+            </button>
             <button
-              className="primary ride-button"
-              disabled={!valid || riding}
+              className="simulate-button"
+              disabled={!valid || riding || !route?.meters}
+              title="Route versneld afspelen"
               onClick={() => {
-                if (!navigator.geolocation) {
-                  setNotice("GPS wordt niet ondersteund.");
-                  return;
-                }
-                setClock(Date.now());
-                setHeadingUp(true);
-                setRiding(true);
+                setNotice("");
                 setMobilePanel(false);
+                setHeadingUp(true);
+                simulation.start();
               }}
             >
-              <Navigation size={20} />
-              Start met fietsen
+              <Play size={17} />
+              Simuleren
             </button>
           </div>
         </aside>
@@ -920,11 +1028,11 @@ export default function App() {
             nearbyTourism={nearbyTourism}
             tourismEnabled={tourismEnabled}
             onTourismData={setTourism}
-            heading={heading ?? null}
+            heading={sim?.heading ?? device.heading ?? null}
             headingUp={headingUp}
             network={network}
             route={route}
-            approach={approach.route}
+            approach={sim ? null : approach.route}
             accuracy={accuracy}
             onSelect={select}
             focus={focus}
@@ -1081,15 +1189,13 @@ export default function App() {
               network={network}
               progress={progress}
               totalMeters={route?.meters ?? 0}
-              currentSpeed={currentSpeed ?? null}
+              currentSpeed={sim ? (sim.playing ? speed : 0) : (device.currentSpeed ?? null)}
               profileSpeed={speed}
               accuracy={accuracy}
               gpsStale={gpsStale}
-              now={clock}
-              onStop={() => {
-                setRiding(false);
-                setProgress(null);
-              }}
+              now={sim?.now ?? clock}
+              simulation={!!sim}
+              onStop={sim ? endSimulation : () => setStopDialog(true)}
             />
           )}
           <div
@@ -1114,8 +1220,8 @@ export default function App() {
             )}
             <button
               className="map-button"
-              onClick={locate}
-              title="Centreren op mijn locatie"
+              onClick={sim ? () => setFocus({ position: sim.location, token: Date.now() }) : locate}
+              title={sim ? "Centreren op simulatie" : "Centreren op mijn locatie"}
               aria-label="Kaart centreren"
             >
               <LocateFixed size={20} />
@@ -1184,6 +1290,23 @@ export default function App() {
           </div>
         </section>
       </main>
+      {riding && stopDialog && (
+        <Modal title="Routebegeleiding" close={() => setStopDialog(false)}>
+          <p>
+            Wil je naar de kaart? Kies Pauzeren om later verder te fietsen. Bij stoppen wordt je
+            voortgang gewist.
+          </p>
+          <div className="modal-actions">
+            <button onClick={() => setStopDialog(false)}>Verder fietsen</button>
+            <button className="primary" onClick={() => leaveRide(true)}>
+              Pauzeren
+            </button>
+            <button className="danger" onClick={() => leaveRide(false)}>
+              Rit stoppen
+            </button>
+          </div>
+        </Modal>
+      )}
       {!riding && (
         <nav className="mobile-nav">
           <button className={!mobilePanel ? "active" : ""} onClick={() => setMobilePanel(false)}>
@@ -1194,6 +1317,12 @@ export default function App() {
             <Menu size={20} />
             Mijn route <b>{stops.length}</b>
           </button>
+          {canResume && (
+            <button className="resume-ride" onClick={beginRide}>
+              <Navigation size={18} />
+              Hervatten
+            </button>
+          )}
         </nav>
       )}
       {(notice || loadingError || routeResult.error || libraryError || draftBackup.error) && (

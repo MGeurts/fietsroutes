@@ -222,15 +222,24 @@ export function locateOnRoute(
     if (!network || network.nodes.get(step.to)?.number) ends.push({ id: step.to, meters: passed });
   }
   const meters = bestDistance <= 75 ? Math.max(previousMeters, projected) : previousMeters;
+  return routeProgress(route.meters, meters, bestDistance, ends);
+}
+
+export function routeProgress(
+  total: number,
+  meters: number,
+  bestDistance: number,
+  ends: { id: string; meters: number }[],
+): Progress {
   const nextIndex = ends.findIndex((e) => e.meters > meters + 25);
   const next = ends[nextIndex];
   return {
     meters,
-    remaining: Math.max(0, route.meters - meters),
+    remaining: Math.max(0, total - meters),
     offRoute: bestDistance,
     next: next?.id ?? null,
     nextAfter: nextIndex >= 0 ? (ends[nextIndex + 1]?.id ?? null) : null,
     nextDistance: next ? next.meters - meters : 0,
-    arrived: route.meters - meters < 35 && bestDistance < 50,
+    arrived: total - meters < 35 && bestDistance < 50,
   };
 }

@@ -1,4 +1,4 @@
-# Publiceren van v1.1.0 op Antagonist Slim zonder Node.js
+# Fietsroutes publiceren op Antagonist Slim zonder Node.js
 
 ## Productieopzet
 

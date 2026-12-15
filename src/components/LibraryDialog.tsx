@@ -186,11 +186,13 @@ export function LibraryDialog({
         )}
       </div>
       <div className="modal-actions library-actions">
-        <button onClick={() => onImport()}>
+        <button title="Backup importeren" aria-label="Backup importeren" onClick={onImport}>
           <Upload size={18} />
-          Backup importeren
+          <span>Backup importeren</span>
         </button>
         <button
+          title="Backup downloaden"
+          aria-label="Backup downloaden"
           disabled={!library.length}
           onClick={() =>
             downloadFile(
@@ -201,11 +203,16 @@ export function LibraryDialog({
           }
         >
           <Download size={18} />
-          Backup downloaden
+          <span>Backup downloaden</span>
         </button>
-        <button className="library-qr-action" onClick={() => setQrImport((value) => !value)}>
+        <button
+          className="library-qr-action"
+          title="QR-code scannen"
+          aria-label="QR-code scannen"
+          onClick={() => setQrImport((value) => !value)}
+        >
           <QrCode size={18} />
-          QR-code scannen
+          <span>QR-code scannen</span>
         </button>
       </div>
       {pending && (

@@ -13,6 +13,7 @@ interface Props {
   accuracy: number;
   gpsStale: boolean;
   now: number;
+  simulation?: boolean;
   onStop: () => void;
 }
 const km = (meters: number) =>
@@ -30,6 +31,7 @@ export function RidePanels({
   accuracy,
   gpsStale,
   now,
+  simulation,
   onStop,
 }: Props) {
   const reliable = !gpsStale && accuracy <= 75,
@@ -147,8 +149,8 @@ export function RidePanels({
         <button
           className="ride-stop"
           onClick={onStop}
-          aria-label="Navigatie stoppen"
-          title="Navigatie stoppen"
+          aria-label={simulation ? "Simulatie stoppen" : "Navigatie stoppen"}
+          title={simulation ? "Simulatie stoppen" : "Navigatie stoppen"}
         >
           <Square size={16} fill="currentColor" aria-hidden="true" />
         </button>
