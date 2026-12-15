@@ -15,7 +15,15 @@ export function Modal({
     dialog.current!.showModal();
   }, []);
   return (
-    <dialog ref={dialog} onCancel={close} className="modal">
+    <dialog
+      ref={dialog}
+      aria-label={title}
+      onCancel={(event) => {
+        event.stopPropagation();
+        close();
+      }}
+      className="modal"
+    >
       <div className="modal-heading">
         <h2>{title}</h2>
         <button aria-label="Sluiten" onClick={close}>

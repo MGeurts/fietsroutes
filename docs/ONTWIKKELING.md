@@ -102,9 +102,11 @@ Richtingspijlen worden eenmaal per route en zoomniveau berekend en ruimtelijk ge
 
 ## Opslag en uitwisseling
 
-De bibliotheek staat als JSON onder `fietsroutes:library:v1` in `localStorage`. Records bevatten `id`, `name`, `stops`, optioneel `speed`, `favorite` en `updatedAt`. Een route heeft 2–200 gekozen punten en een naam van maximaal 120 tekens. Bij openen worden trajecten opnieuw berekend op de meegeleverde snapshot. Het fietsprofiel wordt als speed (15, 18, 20 of 25 km/u) bewaard; ontbrekende speed bij oudere records valt terug op 20. Historische geometrie wordt niet bewaard.
+`LibraryDialog` houdt de routelijst in een eigen scrollgebied. De verwijderbevestiging opent als tweede `Modal` boven de bibliotheek. `Modal` stopt de propagatie van het cancel-event zodat Escape alleen het bovenste venster sluit. De koppeling met de actieve route vervalt pas als het opslaan van de aangepaste bibliotheek slaagt. De tests staan in `tests/libraryDialog.test.tsx`.
 
-Backupimport valideert de records, controleert routeerbaarheid, kent nieuwe ID's toe en slaat identieke naam/punt/profielcombinaties over. Een onleesbare bibliotheek blokkeert schrijven om onbedoeld gegevensverlies te voorkomen. Kopieën krijgen unieke namen in de vorm `(kopie N)`; bestaande records worden niet achteraf hernoemd.
+De bibliotheek staat als JSON onder `fietsroutes:library:v1` in `localStorage`. Records bevatten `id`, `name`, `stops`, `favorite`, `updatedAt` en optioneel `speed` en `pauses`. Een route heeft 2–200 gekozen punten en een naam van maximaal 120 tekens. Bij openen worden trajecten opnieuw berekend op de meegeleverde snapshot. Het fietsprofiel wordt als speed (15, 18, 20 of 25 km/u) bewaard; ontbrekende speed bij oudere records valt terug op 20. Historische geometrie wordt niet bewaard.
+
+Backupimport valideert de records, controleert routeerbaarheid, kent nieuwe ID's toe en slaat identieke combinaties van naam, punten, profiel en pauzes over. Een onleesbare bibliotheek blokkeert schrijven om onbedoeld gegevensverlies te voorkomen. Kopieën krijgen unieke namen in de vorm `(kopie N)`; bestaande records worden niet achteraf hernoemd.
 
 GPX bewaart de gekozen punten met de eigen namespace `https://fietsroutes.app/schema/1` en schrijft brontrajecten als afzonderlijke tracksegmenten. De importer ondersteunt die eigen uitvoer; externe GPX-koppeling volgt later. `gpxFilename()` behoudt onder meer decimale komma's en verwijdert tekens die Windows-bestandsnamen niet toestaan.
 

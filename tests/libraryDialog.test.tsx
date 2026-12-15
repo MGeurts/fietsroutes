@@ -57,3 +57,63 @@ it("combineert filters over alle routes en toont meer resultaten op aanvraag", a
     await act(async () => root.unmount());
   }
 });
+
+it("vraagt bevestiging en ontkoppelt de geopende route pas na succesvol verwijderen", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const library = ["Bosroute", "Heideroute"].map((name) => ({
+    id: name,
+    name,
+    stops: ["1", "2"],
+    favorite: false,
+    updatedAt: "2026-12-01",
+  }));
+  const persist = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+  const deactivate = vi.fn();
+  const close = vi.fn();
+  const click = async (selector: string) => {
+    await act(async () => container.querySelector<HTMLButtonElement>(selector)!.click());
+  };
+  const remove = '[aria-label="Route Bosroute verwijderen"]';
+  const dialog = () => container.querySelector('dialog[aria-label="Route verwijderen"]');
+  try {
+    await act(async () =>
+      root.render(
+        <LibraryDialog
+          library={library}
+          network={null}
+          activeId="Bosroute"
+          onPersist={persist}
+          onDeactivate={deactivate}
+          onClose={close}
+          onImport={vi.fn()}
+          onOpen={vi.fn()}
+          onImportQr={vi.fn()}
+        />,
+      ),
+    );
+    await click(remove);
+    expect(dialog()?.textContent).toContain("Bosroute");
+    await click(".unsaved-actions button");
+    expect(dialog()).toBeNull();
+    await click(remove);
+    await act(async () => {
+      dialog()!.dispatchEvent(new Event("cancel"));
+    });
+    expect(dialog()).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+    expect(persist).not.toHaveBeenCalled();
+    await click(remove);
+    await click(".danger");
+    expect(dialog()?.querySelector('[role="alert"]')).toBeTruthy();
+    expect(deactivate).not.toHaveBeenCalled();
+    await click(".danger");
+    expect(persist).toHaveBeenLastCalledWith([library[1]]);
+    expect(deactivate).toHaveBeenCalledTimes(1);
+    expect(dialog()).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

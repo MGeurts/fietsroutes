@@ -103,21 +103,33 @@ Deze aanrijroute volgt fietsbare wegen uit OpenStreetMap en hoeft niet over het 
 
 Iedere bewaarde route toont de berekende afstand en de geschatte fietstijd op basis van het bewaarde fietsprofiel (zonder pauzetijd). Een kleine kaartvoorvertoning toont het traject in blauw, omliggende fietspaden en het startpunt in groen en eindpunt in rood. Deze voorvertoning gebruikt het geladen knooppuntennetwerk en vereist geen extra kaartdownloads. Als een route niet meer berekend kan worden, verschijnt ‘Routegegevens niet beschikbaar’.
 
-Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- en eindpunt bestaat, kun je naast de naam **Suggestie** kiezen. Dit vervangt de naam door bijvoorbeeld `534 - Naar 64 - 25,3 km` of `534 - Rondrit - 32,2 km`. De suggestie gebruikt de actuele afstand en voegt geen externe zoekaanvragen toe. Je kunt de naam nadien zelf aanpassen. Tijdens navigatie is de knop uitgeschakeld. Open de bibliotheek via **Mijn routes**. Zoek op routenaam, ook zonder accenten. Markeer routes met de ster en kies **Favorieten** om alleen die routes te zien. Je kunt beide filters combineren. De lijst toont eerst acht routes. Kies **Meer routes tonen** om verder te bladeren. De backup bevat steeds de volledige bibliotheek. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
+Geef de route een naam en kies **Bewaren**. Zodra een geldige route met begin- en eindpunt bestaat, kun je naast de naam **Suggestie** kiezen. Dit vervangt de naam door bijvoorbeeld `534 - Naar 64 - 25,3 km` of `534 - Rondrit - 32,2 km`. De suggestie gebruikt de actuele afstand en voegt geen externe zoekaanvragen toe. Je kunt de naam nadien zelf aanpassen. Tijdens navigatie is de knop uitgeschakeld.
+
+### Mijn routes
+
+Open **Mijn routes** om door je bibliotheek te bladeren. Alleen de routelijst scrolt. De titel, het zoekveld en de filters blijven bovenaan staan. Onderaan kun je altijd een backup importeren of downloaden en een QR-code scannen.
+
+Zoek op routenaam, ook zonder accenten. Markeer routes met de ster en kies **Favorieten** om alleen die routes te zien. Je kunt beide filters combineren. De lijst toont eerst acht routes. Kies **Meer routes tonen** om verder te bladeren. De backup bevat steeds de volledige bibliotheek. Iedere route toont het aantal gekozen punten en de lokale datum en tijd van de laatste bewaring. Automatische punten worden bij openen opnieuw berekend.
 
 Na het openen van een bewaarde route verandert Bewaren in **Bijwerken**. Daarmee overschrijf je die route. **Als nieuwe kopie bewaren** maakt een aparte route met een volgnummer: `(kopie 1)`, `(kopie 2)`, enzovoort. Ook bij een kopie van een kopie loopt de nummering door. De nieuwe kopie wordt daarna de actieve route. Bestaande gelijknamige routes worden niet achteraf hernoemd.
 
-Routes staan in de browseropslag van dit apparaat en dit webadres. Een andere browser, een ander adres of het wissen van sitegegevens geeft dus een andere of lege bibliotheek. Maak een JSON-backup voordat je sitegegevens verwijdert. Het verwijderen van een bibliotheekroute vraagt bevestiging; er is geen prullenmand.
+Routes staan in de browseropslag van dit apparaat en dit webadres. Een andere browser, een ander adres of het wissen van sitegegevens geeft dus een andere of lege bibliotheek. Maak een JSON-backup voordat je sitegegevens verwijdert.
+
+### Een route verwijderen
+
+Kies het prullenbakje naast de route. Controleer de naam in **Route verwijderen** en kies **Verwijderen**. Je kunt dit niet ongedaan maken. Als de route op de kaart openstaat, blijft ze daar als werkroute staan. Kies **Bewaren** om ze opnieuw aan je bibliotheek toe te voegen.
+
+Met **Annuleren**, het kruisje of **Escape** sluit je alleen de bevestiging. Je blijft op dezelfde plek in de lijst.
 
 ## GPX, backups, delen en afdrukken
 
 - **GPX Export** downloadt het traject en de gekozen knooppunt-ID's. Een komma in de naam blijft behouden, bijvoorbeeld `535 - Rondrit Noord 32,2 km.gpx`.
 - **GPX Import** opent GPX uit deze app of een JSON-bibliotheekbackup. GPX van andere apps aan het netwerk koppelen wordt nog niet ondersteund.
-- **Backup downloaden** in Mijn routes bewaart de bibliotheek als JSON. Backupimport voegt routes toe zonder bestaande te overschrijven en slaat identieke naam/puntcombinaties over.
+- **Backup downloaden** in Mijn routes bewaart de bibliotheek als JSON. Backupimport voegt routes toe zonder bestaande te overschrijven en slaat routes met dezelfde naam, punten, pauzes en hetzelfde fietsprofiel over.
 - **Delen** opent een QR-code die je met de camera van je mobiele telefoon kunt scannen. De QR-code en de kopieerbare link gebruiken altijd `https://fietsroutes.kreaweb.be/`, ook als je op de laptop via Flock werkt. Open de link op je mobiele telefoon en kies daar **Bewaren**. **Link kopiëren** en, indien ondersteund, **Deel link** zijn eveneens beschikbaar. De QR-code wordt volledig lokaal gemaakt, zonder externe QR-dienst. De routenaam en gekozen knooppunten worden overgedragen; fietsprofiel en bibliotheek worden niet meegestuurd. De route wordt op de netwerkversie van de ontvanger opnieuw berekend.
 - **Strookje** opent afdrukken met de routenaam, afstand, datum en volledige genummerde knooppuntvolgorde. Er staat geen netwerkopmerking onder het strookje.
 
-GPX-herimport, bibliotheekroutes en deellinks worden op de aanwezige netwerkversie opnieuw berekend. Een JSON-backup bevat gekozen punten, namen, favorieten en bewaartijden, geen historische trajectgeometrie of fietsprofiel.
+GPX-herimport, bibliotheekroutes en deellinks worden op de aanwezige netwerkversie opnieuw berekend. Een JSON-backup bevat gekozen punten, namen, favorieten en bewaartijden, plus het fietsprofiel en de pauzes als die zijn opgeslagen. De historische trajectgeometrie zit niet in de backup.
 
 ## Fietsen en offline gebruik
 

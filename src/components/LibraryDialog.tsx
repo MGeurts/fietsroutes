@@ -35,6 +35,9 @@ export function LibraryDialog({
   const [qrImport, setQrImport] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [limit, setLimit] = useState(batchSize);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const pending = library.find((route) => route.id === deleteId);
   const query = normalizeSearch(libraryQuery);
   const matches = useMemo(
     () =>
@@ -84,25 +87,25 @@ export function LibraryDialog({
               {matches.length} van {library.length} routes
             </span>
           </div>
-          {!matches.length && (
-            <div className="empty-route">
-              <p>
-                {favoritesOnly && !query ? "Je hebt nog geen favorieten." : "Geen routes gevonden."}
-              </p>
-              <button
-                onClick={() => {
-                  setLibraryQuery("");
-                  setFavoritesOnly(false);
-                  setLimit(batchSize);
-                }}
-              >
-                Alle routes tonen
-              </button>
-            </div>
-          )}
         </>
       )}
       <div className="library-list">
+        {library.length > 0 && !matches.length && (
+          <div className="empty-route">
+            <p>
+              {favoritesOnly && !query ? "Je hebt nog geen favorieten." : "Geen routes gevonden."}
+            </p>
+            <button
+              onClick={() => {
+                setLibraryQuery("");
+                setFavoritesOnly(false);
+                setLimit(batchSize);
+              }}
+            >
+              Alle routes tonen
+            </button>
+          </div>
+        )}
         {library.length === 0 && (
           <div className="empty-route">
             <FolderOpen size={32} />
@@ -168,10 +171,8 @@ export function LibraryDialog({
             <button
               aria-label={`Route ${r.name} verwijderen`}
               onClick={() => {
-                if (window.confirm(`“${r.name}” verwijderen uit de bibliotheek?`)) {
-                  if (onPersist(library.filter((item) => item.id !== r.id)) && activeId === r.id)
-                    onDeactivate();
-                }
+                setDeleteFailed(false);
+                setDeleteId(r.id);
               }}
             >
               <Trash2 size={18} />
@@ -207,6 +208,38 @@ export function LibraryDialog({
           QR-code scannen
         </button>
       </div>
+      {pending && (
+        <Modal title="Route verwijderen" close={() => setDeleteId(null)}>
+          <p className="unsaved-route-name">{pending.name}</p>
+          <p>Wil je deze route uit je bibliotheek verwijderen?</p>
+          <p className="muted">
+            {pending.id === activeId && "De route blijft open op de kaart. "}
+            Je kunt het verwijderen niet ongedaan maken.
+          </p>
+          {deleteFailed && (
+            <p role="alert" className="missing-start">
+              De route is niet verwijderd. Controleer de browseropslag en probeer opnieuw.
+            </p>
+          )}
+          <div className="modal-actions unsaved-actions">
+            <button onClick={() => setDeleteId(null)}>Annuleren</button>
+            <button
+              className="danger"
+              onClick={() => {
+                if (!onPersist(library.filter((item) => item.id !== pending.id))) {
+                  setDeleteFailed(true);
+                  return;
+                }
+                if (activeId === pending.id) onDeactivate();
+                setDeleteId(null);
+              }}
+            >
+              <Trash2 size={18} />
+              Verwijderen
+            </button>
+          </div>
+        </Modal>
+      )}
     </Modal>
   );
 }

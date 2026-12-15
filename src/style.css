@@ -755,6 +755,14 @@ small {
 .modal-actions button {
   font-size: 0.85rem;
 }
+.modal[open]:has(> .library-list) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal:has(> .library-list) > :not(.library-list) {
+  flex: none;
+}
 .library-actions {
   display: grid;
   grid-template-columns: repeat(2, max-content);
@@ -793,7 +801,43 @@ small {
   margin-top: 12px;
 }
 .library-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-top: 14px;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  border-block: 1px solid #e0e9e2;
+}
+@media (max-height: 680px) {
+  .modal[open]:has(> .library-list) {
+    max-height: calc(100dvh - 16px);
+    padding: 10px 14px;
+  }
+  .modal:has(> .library-list) > .muted {
+    display: none;
+  }
+  .modal:has(> .library-list) .modal-heading {
+    margin-bottom: 4px;
+  }
+  .library-list,
+  .library-filters,
+  .library-actions {
+    margin-top: 6px;
+  }
+  .library-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .library-actions > button {
+    grid-column: auto;
+    justify-self: stretch;
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+  }
+  .library-actions svg {
+    display: none;
+  }
 }
 .library-item {
   display: flex;
